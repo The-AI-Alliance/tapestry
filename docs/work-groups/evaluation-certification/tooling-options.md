@@ -1,11 +1,11 @@
 # Policy and Evaluation Tooling Options
 
-| Field       | Value           |
-| :---------- | :-------------- |
-| Status      | Draft           |
-| Confidence  | Med. High (4/5) |
-| Created     | June 27, 2026   |
-| Last Update | July 31, 2026   |
+| Field       | Value             |
+| :---------- | :---------------- |
+| Status      | Draft             |
+| Confidence  | Med. High (4/5)   |
+| Created     | June 27, 2026     |
+| Last Update | November 24, 2026 |
 
 This note is a first-pass catalog for selecting tools that can implement
 Tapestry evaluation, evidence, and policy checks. It supports the Evaluation &
@@ -46,9 +46,9 @@ More general tools with evaluation features:
 
 | Tool or approach | Best fit | Tapestry use | Cautions |
 | :--------------- | :------- | :----------- | :------- |
-| [Skillberry](https://github.com/skillberry-ai) | [Rubrica](https://github.com/skillberry-ai/rubrica), a skill-based test suite generator, and [simulation-harness](https://github.com/skillberry-ai/simulation-harness), for simulating real-world environments. Other tools support different aspects of developing agents. | Use for building complete applications? | |
+| [Skillberry](https://github.com/skillberry-ai) | [Rubrica](https://github.com/skillberry-ai/rubrica), a skill-based test suite generator, and [simulation-harness](https://github.com/skillberry-ai/simulation-harness), for simulating real-world environments. Other tools support different aspects of developing agents. | Use for building complete applications? Uses Harbor, discussed above. | |
 | [AWS Emulator](https://www.allthingsdistributed.com/2026/11/aws-emulator-and-the-engineers-job-when-agents-write-the-code.html) | Similar features to Skillberry's simulator | | |
-
+| [Langchain Eval Engineering Skill](https://www.langchain.com/blog/towards-automating-eval-engineering) ([repo](https://github.com/langchain-ai/langchain-skills)) | "A skill that helps coding agents build evals using context from a repository and agent traces." Uses Harbor, discussed above. | Adapt as a tool for writing evaluations. | | Is it too closely tied to Langchain? |
 
 ## Suggested MVP Stack
 
