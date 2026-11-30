@@ -10,6 +10,7 @@ Think of `contrib/` as the front porch. Promising contributions may later be pro
 | :----------- | :------------- | :----- | :--------- |
 | [`14H034160212-conflict-aware-fusion`](14H034160212-conflict-aware-fusion/README.md) | [@14H034160212](https://github.com/14H034160212) | Candidate | LIRE + RLVF post-training stages that teach a base model to halt on logically inconsistent premises instead of deducing through them |
 | [`14H034160212-logically-grounded-dpo`](14H034160212-logically-grounded-dpo/README.md) | [@14H034160212](https://github.com/14H034160212) | Candidate | Verifier-based DPO/PPO preference pipeline replacing reference-text similarity with an NLI-entailment reward for checkable explanations |
+| [`build4me2-contribution-validator`](build4me2-contribution-validator/README.md) | [@build4me2](https://github.com/build4me2) | Candidate | Admission-safety validator that checks a consortium contribution for parameter coverage, shape/dtype compatibility, finite values, and update magnitude before the outer merge |
 | [`jneums-consortium-experiment`](jneums-consortium-experiment/README.md) | [@jneums](https://github.com/jneums) | Speculative | Deterministic measurement layer around the consortium-training proof of concept |
 | [`jneums-cultural-cpt-validation`](jneums-cultural-cpt-validation/README.md) | [@jneums](https://github.com/jneums) | Speculative | Runnable harness for EXP-001: does culturally grounded continued pretraining shift alignment beyond language exposure? |
 | [`jneums-flower-wan-spike`](jneums-flower-wan-spike/README.md) | [@jneums](https://github.com/jneums) | Speculative | De-risk spike for #70: 2B-parameter weight round-trip through a Flower SuperLink over a real WAN |
@@ -30,7 +31,7 @@ We follow normal _GitOps_ practices (see the top-level [`CONTRIBUTING.md`](../CO
 2. **Create your own subdirectory** under `contrib/`, named with your handle/org and a short topic, e.g.:
    - `contrib/jane-doe-cultural-eval/`
    - `contrib/acme-labs-federated-tuning/`
-3. **Add your contents** to that subdirectory. At minimum include:
+3. **Add your contents** to that subdirectory. The details are described in the next section. At minimum include:
    - A short `README.md` describing the idea, motivation, status, and how to use or evaluate it.
    - A `LICENSE` (or `LICENSE` reference) covering the contents — see [Licensing](#licensing) below.
 4. **Check the reviewer checklist** below before opening the pull request.
@@ -59,12 +60,12 @@ contrib/
 
 The files `.custom.mk` and `.targets.mk` are optional files that tie your contribution into the project-wide `make` processes. (Note the leading `.` in the names) They are _include_ files that will be read by the top-level `Makefile` and `.common.mk` files.
 
-There are two files because they play two different roles and they are loaded in two different ways. We discuss the details below, but briefly, here is how they are used:
+There are two files because they play two different roles and they are loaded in two different ways. We discuss the details below, but briefly, here is how they are used and what you need to know:
 
-* `.custom.mk` - Override the behaviors of common targets like `tests`, `format`, etc.
-* `.targets.mk` - Define targets for the contribution that will be visible in the top-level `make` process, such as commands to run the contribution's code.
+* `.custom.mk` - Used to override the behaviors of common targets like `tests`, `format`, etc.
+* `.targets.mk` - Used to define targets for the contribution that will be visible in the top-level `make` process, such as commands to run the contribution's code examples.
 
-You can find examples of these files in some of the `contrib/*` directories.
+You can find examples of these files in some of the `contrib/*` directories. In particular, see `contrib/jneums-cultural-cpt-validation` for a full example.
 
 Optionally, you can include your own `Makefile` for other "standalone" purposes that don't need exposure in the top-level processes. If useful, your `Makefile` can include `.common.mk` using a relative path to it:
 
@@ -72,9 +73,9 @@ Optionally, you can include your own `Makefile` for other "standalone" purposes 
 include ../../.common.mk
 ```
 
-Now lets discuss the quality enforcement and how to customize them using `.custom.mk`.
+Next, we will discuss the quality enforcement `make` targets and how to customize them using `.custom.mk`. Then, we will discuss defining custom targets for running your examples, if any.
 
-## Pass the Code Quality Enforcement
+### Understanding the Code Quality Enforcement Process
 
 The top-level `Makefile` has a target `before-pr`, which we ask everyone to run before opening a pull request.
 
@@ -96,8 +97,12 @@ All these targets are defined in the top-level `.common.mk` file.
 > [!WARNING]
 > The `format` target may modify your source code. Inspect those changes and commit them. If you think they are "wrong" in some way and the formatting should be changed globally for all source code, [post an issue](https://github.com/The-AI-Alliance/tapestry/issues). If you just want to disable the reformatting for your contribution, use the mechanisms described below.
 
-**_By default, these same targets are built for every contribution, too!_** However, since `contrib` contributions are not necessarily production quality, and we want to encourage such contributions with minimal "friction", a make "protocol" is provided to customize which quality checks are skipped. This is how `.custom.mk` is used.
+> [!NOTE]
+> There is a recently-added target `run-executables`, which is discussed in the next section on custom targets, that will be added to `before-pr` quality check when we decide it is stable enough for regular use.
 
+**_By default, these same quality targets are built for every contribution, too!_** However, since `contrib` contributions are not necessarily production quality, and we want to encourage such contributions with minimal "friction", we provide a _protocol_ to customize which quality checks are skipped. This is how `.custom.mk` is used.
+
+> [!TIP]
 > If you intend for your contribution to become part of the production code, it will eventually be necessary for all these quality enforcement targets to work successfully for your contribution, so we recommend making them work ASAP.
 
 Before discussing customization options, let's describe how you can build these quality `make` targets for your contribution, without running them for all code.
@@ -109,14 +114,14 @@ make before-pr-contrib  # Run all of the checks for all contrib/*
 make contrib-pylint     # Run just `pylint` for all contrib/*
 ```
 
-(Substitute `pylint` with any of the other quality checks mentioned above, as desired.)
+(Substitute `pylint` with any of the other quality check targets mentioned above, as desired.)
 To run checks for your contribution only, let's assume it is named `contrib/johndoe-foo`, then use the following command in the top-level directory to run all the quality targets:
 
 ```shell
-make SRC_DIR=contrib/johndoe-foo --include-dir=contrib/johndoe-foo format ruff pylint type-check tests
+make SRC_DIR=contrib/johndoe-foo SPEC_DIR=contrib/johndoe-foo --include-dir=contrib/johndoe-foo format ruff pylint type-check tests
 ```
 
-The `SRC_DIR=...` definition points to the contribution's directory so the quality targets run from there. The `--include-dir=...` argument is used to tell `make` to search in the same directory for include files, in our case, the customization file `.custom.mk`.
+The `SRC_DIR=...` and `SPEC_DIR=...` definitions point to the contribution's directory so the quality targets run from there. The `--include-dir=...` argument is used to tell `make` to search in the same directory for include files, in our case, the customization file `.custom.mk`.
 
 The `do-contrib-before-pr` target mentioned above also uses this command, running it once for each contribution. Similarly, the `contrib-x` targets also use this command, with the `x` target being one of the list of all the quality targets: `format ruff pylint type-check unit-tests`.
 
@@ -129,15 +134,15 @@ The `do-contrib-before-pr` target mentioned above also uses this command, runnin
 
 ### How to Customize the Quality Checks
 
-You can find examples in most of the `contrib/*` directories. Customization is done by creating a `.custom.mk` file. Here is an example, `contrib/jneums-consortium-experiment/.custom.mk` (at the time of this writing):
+You can find examples in most of the `contrib/*` directories. Customization is done by creating a `.custom.mk` file in your directory. Here is an example, `contrib/jneums-consortium-experiment/.custom.mk` (at the time of this writing):
 
 ```makefile
 override define help_targets_message
-For the consortium-training prototype:
+${HIGHLIGHT}Help for the consortium-training prototype targets:${_END_BOLD}${_END}
 
-${CODE}make consortium-experiment${_END}
-                        # Run deterministic PoC metrics for consortium-training rounds.
-${CODE}make consortium-tests${_END}   # Run only the consortium-training prototype tests.
+${CODE}make consortium-experiment-all${_END} # Make all the following targets.
+${CODE}make consortium-experiment${_END}     # Run deterministic PoC metrics for consortium-training rounds.
+${CODE}make consortium-tests${_END}          # Run only the consortium-training prototype tests.
 endef
 
 # This definition effectively skips the "pylint" and "type-check" targets defined
@@ -147,26 +152,39 @@ pylint-command type-check-command:
   @true
 ```
 
-Two of the supported customization mechanisms are shown here.
+Two of the supported customization mechanisms are shown here. Before we explain them, let's explain the use of strings like `${HIGHLIGHT}...${_END_BOLD}${_END}` and `${CODE}...${_END}` in the `help_targets_message`. These `make` variables provide color highlighting of the output, which you can omit if you want, but they are designed to provide more _pleasing_ output.
 
-But first, note the `${CODE}` and `${_END}` `make` variables used in the help message. They provide color highlighting of the output. `${CODE}` starts a string of highlighting and `${_END}` stops it (returning to normal console output). They make messages more readable, but you can omit them in your help messages. See `../.console-colors.mk` for more details about these and other highlighting definitions. See other message definitions in `../.common.mk` for more examples, as well as the examples below that use `${INFO}`, which behaves similarly to `${CODE}` (it takes affect until `${_END}` is seen) and `${INFO_LABEL}`, which shows a highlighted leading "label", `INFO:`, and immediately resets to the normal output, so `${_END}` isn't necessary.
+`${CODE}` starts a color change for the text that follows and `${_END}` stops it, reverting to the normal console colors. For `${CODE}`, a light green foreground color is used, intended for showing "code" examples, like CLI commands.
+
+`${HIGHLIGHT}` uses blue as the text _background_ color and the console's default background color is used for the text's _foreground_ color. When the colors are reversed like this, we refer to the _scheme_ as "bold"; `${_END_BOLD}` switches the colors, while `${_END}` resets everything back to the default console colors.
+
+> [!TIP]
+> Try these commands to see the colors in action:
+> ```
+> make help
+> make show-colors
+> ```
+
+See `../.console-colors.mk` for more details about these and other highlighting definitions. See other message definitions in `../.common.mk` for more examples, as well as the examples below that use `${INFO}`, which behaves similarly to `${CODE}` (it takes affect until `${_END}` is seen) and `${INFO_LABEL}`, which shows a highlighted leading "label", `INFO:`, and immediately resets to the normal output, so `${_END}` isn't necessary.
 
 #### Help on Custom Targets You Define
 
-We will see below, that you can define targets that can be executed to demonstrate your contribution using the `.targets.mk` file. You provide a brief description of all these commands in `.custom.mk`, where you _override_ the definition of `help_targets_message` as shown here.
+Now back to the two customization features mentioned above.
 
-This message will be printed whenever the user runs `make help-targets` (a target defined in the top level `.common.mk`), along with similar messages for all the other contributions. In this example, there are two program targets defined, `consortium-experiment` and `consortium-tests`.
+In a moment, we will show how you can define custom `make` targets that can be  demonstrate your contribution (defined in a separate `.targets.mk` file). In `.custom.mk`, the definition you provide for `help_targets_message` is a brief description of all these commands. Note the use of the `override` keyword in the definition, which is required.
+
+This message will be printed whenever the user runs `make help-targets` in the repository root directory, along with similar messages for all the other contributions. In this example, there are three program targets defined, `consortium-experiment-all`, `consortium-experiment`, and `consortium-tests`.
 
 > [!NOTE]
-> Note the `override` keyword for the definition for `help_targets_message`. By default, the top-level `.common.mk` provides a default definition, but we override it here to customize it for this particular directory.
+> Note the `override` keyword for the definition for `help_targets_message`. By default, the top-level `.common.mk` provides a default definition, but we _override_ it here to customize it for this particular directory.
 
 Try `make help-targets` in the top-level directory to see all the help messages about targets in contributions, as well as the main code base.
 
 #### Disable Some Quality Checks
 
-The second customization mechanism is shown for `pylint` and `type-check` in the example contribution. These quality targets don't currently pass (and don't really need to pass at this time). Hence, they are _disabled_ by _overriding_ the definitions of the `pylint-command` and `type-check-command` targets to print a warning message (as a reminder to the user), but not actually invoke `pylint` and `type-check`, respectively.
+The second customization mechanism is shown above in `.custom.mk` for _disabling_ two quality checks, `pylint` and `type-check`. These quality targets don't currently pass, nor do they need to pass for this proof of concept. Hence, they are disabled by _overriding_ the definitions of the `pylint-command` and `type-check-command` targets to print a warning message (as a reminder to the user), but not actually invoke `pylint` and `type-check`, respectively.
 
-In the top level `.common.mk`, the `pylint` target is defined as follows (the other quality targets like `type-check` are similar):
+How are these targets used? In the top level `.common.mk`, the `pylint` target is defined as follows (the other quality targets like `type-check` are similar):
 
 ```makefile
 pylint:: pylint-prerequisite pylint-command pylint-postrequisite
@@ -176,16 +194,21 @@ pylint-command::
   uv run pylint ${SRC_DIR}
 ```
 
-Actually, this is _conceptually_ what happens; the implementation is a little more involved. A more sophisticated technique is used to suppress some warnings from `make` about overriding targets like `pylint-command`. If you are interested in the details, read the long comments in `.common.mk` that explain what is done.
+The `pylint-prerequisite` and `pylint-postrequisite` are placeholders, discussed below.
+
+> Actually, this is _conceptually_ what happens; the implementation is a little more sophisticated to suppress some warnings from `make` about overriding targets like `pylint-command`. If you are interested in the details, read the long comments in `.common.mk` that explain how this implemented.
 
 If you don't override the definition of `pylint-command` in your `.custom.mk`, the definition in `.common.mk` will be used to run `pylint` on your code.
 
 > [!NOTE]
-> Anytime you disable a quality check by overriding the definition of `*-command`, please use the _recipe_ shown in the example above, so the warning message is issued for the user's benefit!
+> Anytime you disable a quality check by overriding the definition of `*-command`, please use the _recipe_ shown in the example above, so the warning message is issued as a reminder, for the user's benefit!
+
+> [!TIP]
+> Run the command `make contrib-pylint` to see which contributions disable `pylint` and the reminder message printed for them.
 
 The third and fourth customization mechanisms are "suggested" in the snippet from the top level `.common.mk` above. The `pylint-prerequisite` target does nothing by default, but if you need to do something _before_ `pylint` is invoked, you can add a definition for this target in your `.custom.mk` file. Similarly, `pylint-postrequisite` does nothing by default, but it can be defined to do work after `pylint` finishes, for example, cleaning up temporary files.
 
-Let's look at an example, adapted from `contrib/nguyennm1024-sociocultural-alignment/`, of how a prerequisite hook can be used before tests are run to set up a custom environment in that _contribution_:
+Let's look at an example prerequisite. Suppose your contribution has unit tests, but it needs its own `.venv` Python environment, because of dependencies that aren't needed by the project at a whole. The following example uses a prerequisite hook that runs before the tests to set up the custom environment for your contribution _only_. We assume your dependencies are listed in a `requirements.txt` file:
 
 ```makefile
 unit-tests-prerequisite::
@@ -199,34 +222,47 @@ unit-tests-prerequisite::
     fi
 ```
 
-Recall from above that `SRC_DIR` will be defined to `contrib/nguyennm1024-sociocultural-alignment` in a recursive invocation of `make` for this contribution. The `${INFO_LABEL}` is optional. It renders a bright green `INFO:` prefix, so the messages stand out. Of course, these messages are optional.
-
-In this recipe, `uv` installs some additional dependencies in `contrib/nguyennm1024-sociocultural-alignment/.venv`, used just for this contribution, _before_ any tests are executed by building the `tests-command` target.
+Recall from above that `SRC_DIR` will be defined to be `contrib/<you>-<your-contribution>` in a recursive invocation of `make`. The `${INFO_LABEL}` renders a bright green `INFO:` prefix, so the messages stand out. Of course, such messages are optional, as are the uses of `${INFO_LABEL}`, etc.
 
 ### How to Add Custom Targets
 
-An optional `.targets.mk` in your contribution directory allows you to define custom targets that will be visible to the top-level `make` process. For example, you should consider adding targets to run demonstrations of your contribution. _Also add help messages for them, as mentioned above, defined in `.custom.mk`._
+The fourth customization mechanism uses a separate optional file, `.targets.mk`, in your contribution directory, where you can define custom targets that will be visible to the top-level `make` process. For example, you should consider adding targets to run demonstrations of your contribution. _Also add help messages for them, as mentioned above, in `.custom.mk`._
 
-Here is an example adapted from `contrib/jneums-consortium-experiment/.targets.mk`:
+Here is an example adapted from `contrib/jneums-cultural-cpt-validation/.targets.mk`:
 
 ```makefile
-.PHONY: consortium-experiment ...
+CULTURAL_CPT_DIR := contrib/jneums-cultural-cpt-validation
 
-CONSORTIUM_EXPERIMENT_DIR := contrib/jneums-consortium-experiment
+.PHONY: cultural-cpt-all cultural-cpt-validation cultural-cpt-aggregation cultural-cpt-stats cultural-cpt-tests cultural-cpt-fetch-seed cultural-cpt-validate-corpus
 
-consortium-experiment::
-  @echo "${INFO} Running the consortium-training experiment metrics... ${_END}"
-  PYTHONPATH="${PWD}/${SRC_DIR}:${PWD}/${CONSORTIUM_EXPERIMENT_DIR}" uv run python ${CONSORTIUM_EXPERIMENT_DIR}/run.py
+executables:: cultural-cpt-all
+cultural-cpt-all:: cultural-cpt-validation cultural-cpt-aggregation cultural-cpt-stats cultural-cpt-tests cultural-cpt-fetch-seed cultural-cpt-validate-corpus
+
+cultural-cpt-validation::
+  @echo "${INFO} Running the EXP-001 cultural-CPT validation (smoke mode)... ${_END}"
+  PYTHONPATH="${PWD}/src:${PWD}/${CULTURAL_CPT_DIR}" \
+    uv run python ${CULTURAL_CPT_DIR}/run.py
 
 ...
 ```
 
-> [!NOTE]
-> These targets are meant to be built in the top-level directory, not the contribution's directory. Also, when they are built, `${SRC_DIR}`, if used, will refer to the production code's `src` directory. This is different from how this variable is defined when content in `.custom.mk` is used, where it will be defined to be the contribution's root directory.
+There are several things to note in order to define `.targets.mk` correctly.
 
-Because the `.targets.mk` files are included in the top level `Makefile`, the `.targets.mk` files don't need to include the top level `.common.mk`. The definitions in `.common.mk` will be visible to it.
+1. `targets.mk` is loaded _globally_ by the repository's top-level `Makefile` (actually. `common.mk` does this). Hence, _all names have to be unique across the project_, including variable and target names. This loading happens in the context of the repository root directory, because the targets are meant to be invoked in the root directory.
+1. Because all the `.targets.mk` files are included in the top level `Makefile`, your `.targets.mk` file doesn't need to include the top level `.common.mk`. The definitions in `.common.mk` will be visible to it.
+1. The optional, convenience variable defined here, `CULTURAL_CPT_DIR`, is defined relative to the repository's root directory.
+1. Don't define targets for running your unit tests. They will be picked up automatically by the global `make unit-tests` command.
+1. The `executables` target is a global target already declared as `.PHONY`. Note that it just uses the `cultural-cpt-all` as a dependency to run all the targets. More details below.
 
-Once you have added one or more custom targets to a `.targets.mk`, verify they work by going to the project's top level directory and running `make my_target`, such as `make consortium-experiment` in the example just shown. Or, if the target takes a long time to run, try `make -n my_target` and verify that the correct commands that _would be run_ are printed out.
+To be sure your target names are unique, run `make help-targets` in the top-level directory and verify that no other contributions have targets with the names you want to use. This is necessary since all of them are visible at the top-level `make` invocation.
+
+Once you have added one or more custom targets to a `.targets.mk`, verify they work by going to the repository root directory and running `make my_target`, such as `make cultural-cpt-all` in the example. Or, if the target takes a long time to run, try `make -n my_target` and verify that the correct commands that _would be run_ are printed out.
+
+#### About the `executables` Target
+
+The definition shown above `executables:: cultural-cpt-all` (note the double colon, `::`) _adds_ `cultural-cpt-all` as a dependency for the global target, `executables`. This target supports the ability for users to run _all_ the example programs in `contrib` and the main `src` tree with one `make` command, `make run-executables`. Once we decide this is stable enough for use in automation, we will add this target to `before-pr`.
+
+In the example above, we simple add all the `cultural-cpt-*` targets to this global list. However, this assumes that all of them can run without special setup, as part of automation. If you have example targets that require special setup, for example, configuring an inference service, then don't include them as dependencies for `executables`. (Eventually, we will try to support such examples more seamlessly.)
 
 ## Reviewer-Friendly Checklist
 
@@ -340,7 +376,4 @@ All activity here follows the [AI Alliance Code of Conduct](https://github.com/T
 
 ## Questions / Contacts
 
-Not sure if something fits? Do you want to discuss an idea before opening a PR? Start a [GitHub Discussion](https://github.com/The-AI-Alliance/tapestry/discussions) or reach out to the maintainers:
-
-- **Christopher Nguyen** ([@ctn](https://github.com/ctn))
-- **Dean Wampler** ([@deanwampler](https://github.com/deanwampler))
+Not sure if something fits? Do you want to discuss an idea before opening a PR? Please start a [GitHub Discussion](https://github.com/The-AI-Alliance/tapestry/discussions).

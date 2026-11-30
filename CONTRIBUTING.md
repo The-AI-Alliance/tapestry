@@ -59,35 +59,15 @@ If you don't want to make this a global alias, omit `--global` and run the `git 
 
 To stimulate submission and discussion of more "speculative" or "incomplete" ideas, we ask that PRs with new contributions be staged into the `contrib` directory, but otherwise follow the same practices for any code or documentation changes.
 
-To facilitate this when you draft a PR, you will find two description templates from which to select, one of which is for new contributions, with a check list to help you do the requested steps, and a second template for updates to existing code and documentation.
-
-In brief, for new contributions, we ask you to do the following.
-
-1. Create a subdirectory named with the format `contrib/<your_github_user_name>-<feature_name>`, e.g. `contrib/h4x3r-sovereign-data-enforcement/`.
-1. Include a short `README.md` that describes the contribution, its motivation and status, and how to try/evaluate it.
-1. Add a `LICENSE`. By default, the project uses Apache-2.0 for code, CC-BY-4.0 for docs, and CDLA-2.0 for data (discussed more below).
-1. If contributing code, put it in a `<feature_name>` subdirectory and the unit tests in a `tests` subdirectory.
-1. Once these steps are done, open a focused PR.
-
-For the `LICENSE`, we recommend including content like the following: 
-
-```
-This contribution follows the repository default licenses:
-
-- Code: Apache License, Version 2.0. See [LICENSES/LICENSE.Apache-2.0](LICENSES/LICENSE.Apache-2.0).
-- Documentation: Creative Commons Attribution 4.0 International. See [LICENSES/LICENSE.CC-BY-4.0](LICENSES/LICENSE.CC-BY-4.0).
-- Data, if added later: CDLA Permissive 2.0. See [LICENSES/LICENSE.CDLA-2.0](LICENSES/LICENSE.CDLA-2.0).
-```
-
-Because having too many licenses can make managing the project difficult, please justify any choices that don't follow our defaults.
+The details for how to structure this code are described in [`contrib/README.md`](contrib/README.md).
 
 ### Avoiding "AI Slop"
 
 Make sure you and your coding agent do the following:
 
-1. Read our general [contributing guidelines](https://github.com/The-AI-Alliance/tapestry/blob/develop/CONTRIBUTING.md).
-2. Read how new contributions are supposed to be structured, as discussed in the top-level [`README.md`](https://github.com/The-AI-Alliance/tapestry), the section on [Making Contributions](https://github.com/The-AI-Alliance/tapestry#making-contributions), and with additional details in [`contrib/README.md`](https://github.com/The-AI-Alliance/tapestry/blob/develop/contrib/README.md).
-3. Follow our [DCO requirement](https://github.com/The-AI-Alliance/tapestry/blob/develop/CONTRIBUTING.md#developer-certificate-of-origin-dco) for all code commits.
+1. Read our general [contributing guidelines](https://github.com/The-AI-Alliance/tapestry/blob/main/CONTRIBUTING.md).
+2. Read how new contributions are supposed to be structured, as discussed in the top-level [`README.md`](https://github.com/The-AI-Alliance/tapestry), the section on [Making Contributions](https://github.com/The-AI-Alliance/tapestry#making-contributions), and with additional details in [`contrib/README.md`](https://github.com/The-AI-Alliance/tapestry/blob/main/contrib/README.md).
+3. Follow our [DCO requirement](https://github.com/The-AI-Alliance/tapestry/blob/main/CONTRIBUTING.md#developer-certificate-of-origin-dco) for all code commits.
 4. Remove the AI slop in Python and other source files.
 5. When creating a pull request (PR), do not quote the whole content of the PR in its description.
 6. Make sure you run `make before-pr` locally and that it passes successfully. (Some steps may modify your code. Be sure to commit those modifications, too.)
