@@ -204,6 +204,35 @@ cd src
 uv run ty --watch .
 ```
 
+### Cutting a New GitHub Repo Release
+
+To create a new release in the GitHub repo run _one_ of the following three commands:
+
+```shell
+make release
+tools/create-release.sh
+tools/create-release.sh M1 V0.2.0  # example: milestone then version strings
+```
+
+The `make release` command runs `tools/create-release.sh`, which will prompt you for the milestone and version strings, or you can specify them explicitly, as in the third example.
+
+The following flags are useful:
+
+```shell
+tools/create-release.sh --help             # show help on the command
+tools/create-release.sh --check M1 V0.2.0  # validate the milestone and version strings only.
+```
+
+The `--check` option just validates the milestone and version strings, then exits. You can also let the script prompt you for them, if you don't provide them. If one or both strings has an invalid format, an error message is returned and a nonzero exit code is returned. If they are valid, a message is printed and a zero exit code is returned.
+
+The required formats are as follows:
+
+* Milestone: `Mn`, where `n` is a non-negative integer.
+* Version: `Vi.j.k`, where `i`, `j`, and `k` are non-negative integers.
+
+> [!NOTE]
+> Our informal convention for the version string is `V0.n+1.k`, i.e., for `M1`, all versions will be `V0.2.k`. However, the script doesn't enforce this convention, as we may not stick with it.
+
 ## Making Contributions
 
 > [!NOTE]

@@ -106,7 +106,7 @@ For _external_ links (those that start with `http` or `https`), add `{:target="_
 
 While tedious this provides a better experience for users of the website.
 
-> **TIP:** Use the script `check-external-links.sh` to find missing targets.
+> **TIP:** Use the script `tools/check-external-links.sh` to find missing targets.
 
 Furthermore, as a visual clue to the user, [our stylesheet](https://github.com/The-AI-Alliance/tapestry/blob/main/website/_includes/css/custom.scss.liquid) is configured to put little up-and-to-the-right arrows after every external link. This provides a visual cue that a new tab will be opened.
 
