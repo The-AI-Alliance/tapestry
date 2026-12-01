@@ -152,28 +152,28 @@ fi
 # Check if the release branch already exists (e.g., we are patching a release...),
 # either locally or in the remote repo. If not, create it.
 
-branch=$milestone-release-branch
-git show-ref --verify --quiet refs/heads/$branch
+release_branch=$milestone-release-branch
+git show-ref --verify --quiet refs/heads/$release_branch
 if [[ $? -eq 0 ]]
 then
-	info "Local release branch '$branch' already exists."
-	$NOOP git checkout $branch
+	info "Local release branch '$release_branch' already exists."
+	$NOOP git checkout $release_branch
 else
-	git ls-remote --exit-code --heads git@github.com:The-AI-Alliance/tapestry.git refs/heads/$branch > /dev/null
+	git ls-remote --exit-code --heads git@github.com:The-AI-Alliance/tapestry.git refs/heads/$release_branch > /dev/null
 	if [[ $? -eq 2 ]]
 	then
-		info "Release branch '$branch' needs to be created."
-		branch=$(git rev-parse --abbrev-ref HEAD)
-		[[ $branch != main ]] && error "Check out the 'main' branch, then rerun $script, so that the new release branch is created from 'main'."
-		$NOOP git checkout -b $branch
+		info "Release branch '$release_branch' needs to be created."
+		main_branch=$(git rev-parse --abbrev-ref HEAD)
+		[[ $main_branch != main ]] && info "Check out the 'main' branch, then rerun $script, so that the new release branch '$release_branch' is created from 'main'."
+		$NOOP git checkout -b $release_branch
 	else
-		info "Release branch '$branch' already exists."
-		$NOOP git checkout $branch
+		info "Release branch '$release_branch' already exists."
+		$NOOP git checkout $release_branch
 	fi
 fi
 
 # Are we on the release branch?
 
-branch=$(git rev-parse --abbrev-ref HEAD)
-[[ $branch != main ]] && error "Check out the 'main' branch, then rerun $script."
+release_branch2=$(git rev-parse --abbrev-ref HEAD)
+[[ $release_branch2 != $release_branch ]] && error "BUG: We should be on the $release_branch branch, but we are on $release_branch2 instead!!"
 
