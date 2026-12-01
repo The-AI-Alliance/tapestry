@@ -8,5 +8,8 @@
   },
   "overrides": {
     "adm-zip": "^0.6.0"
+  },
+  "allowScripts": {
+    "protobufjs@7.6.5": true
   }
 }
