@@ -100,16 +100,30 @@ then
 	echo "Enter the milestone (e.g., M2): "
 	read milestone
 fi
-[[ $milestone =~ ^M[0-9]+$ ]] || error --show-help "The milestone argument ($milestone) must be of the form Mn."
 
 if [[ -z $version ]]
 then
 	echo "Enter the version (e.g., V1.2.3): "
 	read version
 fi
-[[ $version =~ ^V[0-9]+[.][0-9]+[.][0-9]+$ ]] || error --show-help "The version argument ($version) must be of the form Vm.n.o."
 
-$CHECK && info "Milestone value ($milestone) and version value ($version) are valid." && exit 0
+arg_errors=()
+[[ $milestone =~ ^M[0-9]+$ ]] || arg_errors+=("The milestone argument ($milestone) must be of the form Mn.")
+[[ $version =~ ^V[0-9]+[.][0-9]+[.][0-9]+$ ]] || arg_errors+=("The version argument ($version) must be of the form Vm.n.o.")
+
+if [[ ${#arg_errors} -gt 0 ]]
+then
+	for err in $arg_errors
+	do
+		error --no-exit "$err"
+	done
+	show_help=--show-help
+	$CHECK && show_help=
+	error $show_help
+elif $CHECK
+then
+	info "Milestone value ($milestone) and version value ($version) are valid." && exit 0
+fi
 
 # Verify that the milestone matches what is in .github/workflows/{changelog,codeql}.yml.
 
@@ -142,18 +156,20 @@ branch=$milestone-release-branch
 git show-ref --verify --quiet refs/heads/$branch
 if [[ $? -eq 0 ]]
 then
-	info "Local release branch '$branch' already exists!"
+	info "Local release branch '$branch' already exists."
 	$NOOP git checkout $branch
 else
 	git ls-remote --exit-code --heads git@github.com:The-AI-Alliance/tapestry.git refs/heads/$branch > /dev/null
 	if [[ $? -eq 2 ]]
 	then
 		info "Release branch '$branch' needs to be created."
+		branch=$(git rev-parse --abbrev-ref HEAD)
+		[[ $branch != main ]] && error "Check out the 'main' branch, then rerun $script, so that the new release branch is created from 'main'."
 		$NOOP git checkout -b $branch
 	else
-		info "Remote release branch '$branch' already exists!"
+		info "Release branch '$branch' already exists."
 		$NOOP git checkout $branch
-	esac
+	fi
 fi
 
 # Are we on the release branch?
