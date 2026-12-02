@@ -112,8 +112,8 @@ then
 fi
 
 arg_errors=()
-[[ $milestone =~ ^M[0-9]+$ ]] || arg_errors+=("The milestone argument ($milestone) must be of the form Mn.")
-[[ $version =~ ^V[0-9]+[.][0-9]+[.][0-9]+$ ]] || arg_errors+=("The version argument ($version) must be of the form Vm.n.o.")
+[[ $milestone =~ ^M[0-9]+$ ]] || arg_errors+=("The milestone argument ($milestone) must be of the form Mn, where n is a nonnegative integer.")
+[[ $version =~ ^V[0-9]+[.][0-9]+[.][0-9]+$ ]] || arg_errors+=("The version argument ($version) must be of the form Vi.j.k, where i, j, and k are nonnegative integers.")
 
 if [[ ${#arg_errors} -gt 0 ]]
 then

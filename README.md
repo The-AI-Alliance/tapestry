@@ -231,7 +231,7 @@ The required formats are as follows:
 * Version: `Vi.j.k`, where `i`, `j`, and `k` are non-negative integers.
 
 > [!NOTE]
-> Our informal convention for the version string is `V0.n+1.k`, i.e., for `M1`, all versions will be `V0.2.k`. However, the script doesn't enforce this convention, as we may not stick with it.
+> Our informal convention for the version string is `V0.n+1.k`, i.e., for `M1`, all versions will be `V0.2.k`. However, the script doesn't enforce this convention, as we may eventually change it.
 
 ## Making Contributions
 
