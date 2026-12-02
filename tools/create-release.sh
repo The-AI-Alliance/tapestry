@@ -57,6 +57,10 @@ info() {
 	echo "INFO:  $@"
 }
 
+tip() {
+	echo "TIP:   $@"
+}
+
 milestone=
 version=
 CHECK=false
@@ -69,7 +73,7 @@ do
 			exit 0
 			;;
 		-n|--n*)
-			NOOP=echo
+			NOOP=info
 			;;
 		-v|--v*)
 			VERBOSE=echo
@@ -126,53 +130,34 @@ then
 fi
 
 release_branch="releases/$milestone"
+release_tag="$milestone-$version"
 
-# Ensure that the the corresponding .github/workflows/changelog-{patch,new}-Mn.yml
-# file exists. If not, create it from the corresponding tools/changelog-{patch,new}-milestone.yml.template
-# file.
+info "Checking if the release branch already exists (e.g., we are patching a release...),"
+info "either a local or remote branch. If so, check it out; if not, create it."
 
-milestone_errors=()
-for yaml in .github/workflows/{changelog,codeql}.yml
-do
-	grep -q $release_branch $yaml
-	[[ $? -ne 0 ]] && milestone_errors+=($yaml)
-done
-
-if [[ ${#milestone_errors} -gt 0 ]]
-then
-	error --no-exit "$release_branch not found in one or more YAML files."
-	error --no-exit "Edit the following files, commit the changes, and then rerun $script:"
-	for yaml in $milestone_errors
-	do
-		error --no-exit "$yaml:"
-		grep -n "release-branch" $yaml | while read line
-		do
-			error --no-exit "  $line"
-		done
-	done
-	exit 1
-fi
-
-# Check if the release branch already exists (e.g., we are patching a release...),
-# either locally or in the remote repo. If not, create it.
+create_branch=false
 
 git show-ref --verify --quiet refs/heads/$release_branch
-if [[ $? -eq 0 ]]
+if [[ $? -ne 0 ]]
 then
-	info "Local release branch '$release_branch' already exists."
-	$NOOP git checkout $release_branch
-else
 	git ls-remote --exit-code --heads git@github.com:The-AI-Alliance/tapestry.git refs/heads/$release_branch > /dev/null
 	if [[ $? -eq 2 ]]
 	then
-		info "Release branch '$release_branch' needs to be created."
-		main_branch=$(git rev-parse --abbrev-ref HEAD)
-		[[ $main_branch != main ]] && info "Check out the 'main' branch, then rerun $script, so that the new release branch '$release_branch' is created from 'main'."
-		$NOOP git checkout -b $release_branch
-	else
-		info "Release branch '$release_branch' already exists."
-		$NOOP git checkout $release_branch
+		create_branch=true
 	fi
+fi
+
+if $create_branch
+then
+	info "Release branch '$release_branch' needs to be created."
+	info "First, we will make sure we are starting on the 'main' branch."
+	# If creating, we must start on main:
+	main_branch=$(git rev-parse --abbrev-ref HEAD)
+	[[ $main_branch != main ]] && info "Switching to main..." && $NOOP git checkout main
+	$NOOP git checkout -b $release_branch
+else
+	info "Release branch '$release_branch' already exists."
+	$NOOP git checkout $release_branch
 fi
 
 # Are we now on the release branch (sanity check)?
@@ -181,8 +166,70 @@ if [[ -z $NOOP ]]
 then
 	release_branch2=$(git rev-parse --abbrev-ref HEAD)
 	[[ $release_branch2 != $release_branch ]] && error "BUG: We should be on the $release_branch branch, but we are on $release_branch2 instead!!"
+else
+	info "Now working on the $release_branch branch."
 fi
 
-# Push upstream, which should trigger workflows associated with releases.
+info "Tag the release branch. Use --force in case we tried once before, had to fix bugs,"
+info "and are now trying again."
+
+$NOOP git tag --force $release_tag
+
+info "Push upstream, which may trigger workflows associated with releases."
 
 $NOOP git push --set-upstream origin $release_branch
+$NOOP git push --tags
+
+info "Now opening the actions page and confirm that any actions invoked complete successfully."
+tip  "If 'open https://github.com/The-AI-Alliance/tapestry/actions' doesn't work on your system,"
+tip  "try using ⌘-click or ^-click on the URL or copy and paste it into a browser window."
+info "Hit ENTER to continue..."
+read discard
+echo
+
+$NOOP open https://github.com/The-AI-Alliance/tapestry/actions
+
+echo
+read -q "REPLY?Did all actions complete successfully? [y/n] "
+if [[ $REPLY != 'y' ]]
+then
+	echo
+	error "Look at the action details and fix any problems found, then run $script again."
+	exit 1
+fi
+echo
+info "Now using the GitHub CLI tool 'gh' to create a release."
+
+command -v gh > /dev/null
+if [[ $? -ne 0 ]]
+then
+	error --no-exit "The GitHub CLI tool 'gh' was not found. Do this instead:"
+	error --no-exit "1. Open https://github.com/The-AI-Alliance/tapestry/releases/new"
+	error --no-exit "2. Use the 'Tag: Select tag' menu to select $release_tag."
+	error --no-exit "3. Use the 'Target: ...' menu to select $release_branch."
+	error --no-exit "4. Enter '$release_tag' for the title and any other wording you prefer."
+	error --no-exit "5. Click the 'Generate release notes' button."
+	error --no-exit "6. Click the 'Publish release' button."
+	exit 0
+fi
+
+notes_flag=--generate-notes
+first_release_tag=${release_tag%.*}.0  # What was the first release tag string for this release branch?
+if [[ $release_tag != $first_release_tag ]]
+then
+	info "This appears to be a patch release $release_tag. Computing release notes starting from $first_release_tag"
+	notes_flag="--notes-start-tag $first_release_tag"
+fi
+info "Opening the release creation page with many fields filled in."
+info "Edit to taste and then click the 'Publish release' button to create it!"
+echo
+info "gh release create $release_tag --target $release_branch --verify-tag $notes_flag"
+[[ -z $NOOP ]] && gh release create $release_tag --target $release_branch --verify-tag $notes_flag
+
+echo
+info "Done! Please review the release. Opening https://github.com/The-AI-Alliance/tapestry/releases/tag/$release_tag ..."
+info "Hit ENTER to continue..."
+read discard
+$NOOP open https://github.com/The-AI-Alliance/tapestry/releases/tag/$release_tag
+echo
+info "Finished!"
