@@ -132,7 +132,7 @@ fi
 release_branch="releases/$milestone"
 release_tag="$milestone-$version"
 
-info "Checking if the release branch already exists (e.g., we are patching a release...),"
+info "Check if the release branch already exists (e.g., we are patching a release...),"
 info "either a local or remote branch. If so, check it out; if not, create it."
 
 create_branch=false
