@@ -125,18 +125,22 @@ then
 	info "Milestone value ($milestone) and version value ($version) are valid." && exit 0
 fi
 
-# Verify that the milestone matches what is in .github/workflows/{changelog,codeql}.yml.
+release_branch="releases/$milestone"
+
+# Ensure that the the corresponding .github/workflows/changelog-{patch,new}-Mn.yml
+# file exists. If not, create it from the corresponding tools/changelog-{patch,new}-milestone.yml.template
+# file.
 
 milestone_errors=()
 for yaml in .github/workflows/{changelog,codeql}.yml
 do
-	grep -q $milestone-release-branch $yaml
+	grep -q $release_branch $yaml
 	[[ $? -ne 0 ]] && milestone_errors+=($yaml)
 done
 
 if [[ ${#milestone_errors} -gt 0 ]]
 then
-	error --no-exit "$milestone-release-branch not found in one or more YAML files."
+	error --no-exit "$release_branch not found in one or more YAML files."
 	error --no-exit "Edit the following files, commit the changes, and then rerun $script:"
 	for yaml in $milestone_errors
 	do
@@ -152,7 +156,6 @@ fi
 # Check if the release branch already exists (e.g., we are patching a release...),
 # either locally or in the remote repo. If not, create it.
 
-release_branch=$milestone-release-branch
 git show-ref --verify --quiet refs/heads/$release_branch
 if [[ $? -eq 0 ]]
 then
@@ -172,8 +175,14 @@ else
 	fi
 fi
 
-# Are we on the release branch?
+# Are we now on the release branch (sanity check)?
 
-release_branch2=$(git rev-parse --abbrev-ref HEAD)
-[[ $release_branch2 != $release_branch ]] && error "BUG: We should be on the $release_branch branch, but we are on $release_branch2 instead!!"
+if [[ -z $NOOP ]]
+then
+	release_branch2=$(git rev-parse --abbrev-ref HEAD)
+	[[ $release_branch2 != $release_branch ]] && error "BUG: We should be on the $release_branch branch, but we are on $release_branch2 instead!!"
+fi
 
+# Push upstream, which should trigger workflows associated with releases.
+
+$NOOP git push --set-upstream origin $release_branch
