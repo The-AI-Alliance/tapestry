@@ -32,7 +32,7 @@ Project Tapestry has big plans. Here are the main areas of current focus. Note t
 > [!NOTE]
 > Make sure to read [**Getting Involved**](#getting-involved-anchor) below for information on contribution guidelines, etc.
 >
-> We use the [`main`](https://github.com/The-AI-Alliance/tapestry/tree/main) branch as our default integration branch. Releases use custom branches with the naming convention `*-release-branch`, e.g., `M0-release-branch`. Those branches are also tagged, `V0.1.0-M0` and `M0`, for example.
+> We use the [`main`](https://github.com/The-AI-Alliance/tapestry/tree/main) branch as our default integration branch. Releases use custom branches with the naming convention `releases/Mn`, e.g., `releases/M0`. Those branches are also tagged, `M0-V0.1.0`, `M0-V0.1.1`, etc.
 
 ### Working with the Source Code
 
@@ -203,6 +203,35 @@ make type-check-watch
 cd src
 uv run ty --watch .
 ```
+
+### Cutting a New GitHub Repo Release
+
+To create a new release in the GitHub repo run _one_ of the following three commands:
+
+```shell
+make release
+tools/create-release.sh
+tools/create-release.sh M1 V0.2.0  # example: milestone then version strings
+```
+
+The `make release` command runs `tools/create-release.sh`, which will prompt you for the milestone and version strings, or you can specify them explicitly, as in the third example.
+
+The following flags are useful:
+
+```shell
+tools/create-release.sh --help             # show help on the command
+tools/create-release.sh --check M1 V0.2.0  # validate the milestone and version strings only.
+```
+
+The `--check` option just validates the milestone and version strings, then exits. You can also let the script prompt you for them, if you don't provide them. If one or both strings has an invalid format, an error message is returned and a nonzero exit code is returned. If they are valid, a message is printed and a zero exit code is returned.
+
+The required formats are as follows:
+
+* Milestone: `Mn`, where `n` is a non-negative integer.
+* Version: `Vi.j.k`, where `i`, `j`, and `k` are non-negative integers.
+
+> [!NOTE]
+> Our informal convention for the version string is `V0.n+1.k`, i.e., for `M1`, all versions will be `V0.2.k`. However, the script doesn't enforce this convention, as we may eventually change it.
 
 ## Making Contributions
 

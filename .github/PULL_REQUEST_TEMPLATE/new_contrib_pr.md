@@ -102,4 +102,4 @@ The content in `website` is for the Tapestry technical _microsite_ ([the-ai-alli
 However, **if** you are proposing `website` changes:
 
 - [ ] I have verified the microsite `make view-local` runs without errors and the changes render as expected.
-- [ ] I have checked that external links (i.e., those going to different domains) have `target="..."` specifications by running `./check-external-links.sh` and fixing any flagged URLs. (This tool doesn't fix missing `target="..."` links itself nor does it verify that the links found are not 404s!)
+- [ ] I have checked that external links (i.e., those going to different domains) have `target="..."` specifications by running `tools/check-external-links.sh` and fixing any flagged URLs. (This tool doesn't fix missing `target="..."` links itself nor does it verify that the links found are not 404s!)
