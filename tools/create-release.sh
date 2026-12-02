@@ -162,7 +162,7 @@ fi
 
 # Are we now on the release branch (sanity check)?
 
-if [[ -z $NOOP ]]
+if [[ -z $NOOP ]]  # This logic will fail here if we are in NOOP mode, so skip it.
 then
 	release_branch2=$(git rev-parse --abbrev-ref HEAD)
 	[[ $release_branch2 != $release_branch ]] && error "BUG: We should be on the $release_branch branch, but we are on $release_branch2 instead!!"
@@ -170,8 +170,8 @@ else
 	info "Now working on the $release_branch branch."
 fi
 
-info "Tag the release branch. Use --force in case we tried once before, had to fix bugs,"
-info "and are now trying again."
+info "Tag the release branch. Use --force in case we tried once before, hard to fix bugs,"
+info "and are now trying again. (This is not ideal...)"
 
 $NOOP git tag --force $release_tag
 
@@ -180,7 +180,7 @@ info "Push upstream, which may trigger workflows associated with releases."
 $NOOP git push --set-upstream origin $release_branch
 $NOOP git push --tags
 
-info "Now opening the actions page and confirm that any actions invoked complete successfully."
+info "Now opening the actions page. Please confirm that any actions invoked complete successfully."
 tip  "If 'open https://github.com/The-AI-Alliance/tapestry/actions' doesn't work on your system,"
 tip  "try using ⌘-click or ^-click on the URL or copy and paste it into a browser window."
 info "Hit ENTER to continue..."
@@ -197,8 +197,9 @@ then
 	error "Look at the action details and fix any problems found, then run $script again."
 	exit 1
 fi
+
 echo
-info "Now using the GitHub CLI tool 'gh' to create a release."
+info "Use the GitHub CLI tool 'gh' to create a release."
 
 command -v gh > /dev/null
 if [[ $? -ne 0 ]]
@@ -220,8 +221,7 @@ then
 	info "This appears to be a patch release $release_tag. Computing release notes starting from $first_release_tag"
 	notes_flag="--notes-start-tag $first_release_tag"
 fi
-info "Opening the release creation page with many fields filled in."
-info "Edit to taste and then click the 'Publish release' button to create it!"
+info "Create the release:"
 echo
 info "gh release create $release_tag --target $release_branch --verify-tag $notes_flag"
 [[ -z $NOOP ]] && gh release create $release_tag --target $release_branch --verify-tag $notes_flag
