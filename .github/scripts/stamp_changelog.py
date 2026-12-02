@@ -8,7 +8,7 @@ Configured by ../workflows/changelog.yml (see issue #143). Idempotent:
   empty ``## [Unreleased]`` above it, per "keepachangelog" conventions and
   the flow documented at the top of CHANGELOG.md (entries accumulate on
   ``main``; the section gets stamped when a release branch, e.g.,
-  ``M0-release-branch``is cut).
+  ``releases/M0``is cut).
 
 Exit codes: 0 = stamped (file modified), 78 = nothing to stamp (neutral),
 1 = CHANGELOG.md missing or has no Unreleased section.

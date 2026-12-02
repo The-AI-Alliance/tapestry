@@ -1,6 +1,6 @@
-# Stamp CHANGELOG.md when main is cut (issue #143, second half).
+# Stamp CHANGELOG.md when a new milestone release is cut (see issue #143).
 #
-# When a release lands on a release branch, the accumulated "## [Unreleased]"
+# When a new milestone release branch is created, the accumulated "## [Unreleased]"
 # entries get stamped with the cut date and a fresh empty Unreleased section
 # starts. The stamp is proposed as a small PR against the integration branch
 # `main`, rather than pushed directly: it stays reviewable, and the next
@@ -14,7 +14,9 @@ name: Changelog stamp
 on:
   push:
     branches:
-      - M1-release-branch
+      - 'releases/M*'
+    tags:
+      - 'V*.*.0'
 
 permissions:
   contents: write
@@ -66,4 +68,4 @@ jobs:
             --base main \
             --head "$branch" \
             --title "Stamp CHANGELOG Unreleased as ${date_today}" \
-            --body "Automated stamp: \`main\` was cut, so the accumulated Unreleased entries get their date and a fresh Unreleased section starts. See #143."
+            --body "Automated stamp: \`releases/M*\` was updated, so the accumulated Unreleased entries get their date and a fresh Unreleased section starts. See #143."
