@@ -185,6 +185,37 @@ def test_local_training_changes_weights_from_base(node):
     assert any(not torch.equal(result.contribution.local_model_state[name], base[name]) for name in base)
 
 
+def test_padding_is_not_trained_on_or_counted():
+    """Sequences of unequal length are padded, but only real next-token targets drive the loss and token_count."""
+    torch.manual_seed(0)
+    model = TinyCausalModel(vocab_size=32, hidden_size=4)
+    corpus = [[5, 6, 7, 8, 9, 10], [5, 6]]
+    # lr=0 keeps the weights fixed, so the reported loss is the loss of `model` itself.
+    node = SovereignTrainingNode("n", "J", model, corpus, quality_score=1.0, local_epochs=1, lr=0.0)
+
+    result = node.run_sovereign_cycle(round_num=1, base_state=_base_state(model))
+
+    with torch.no_grad():
+        logits = torch.cat([model(torch.tensor([sample[:-1]]))[0] for sample in corpus])
+        targets = torch.tensor([token for sample in corpus for token in sample[1:]])
+        expected_loss = torch.nn.functional.cross_entropy(logits, targets).item()
+    assert result.contribution.token_count == 6
+    assert result.contribution.metrics["loss"] == pytest.approx(expected_loss, abs=1e-6)
+
+
+def test_one_token_sequences_are_skipped_without_a_nan_loss():
+    """A one-token sequence has no target; a batch made only of one would have a NaN loss and poison the weights."""
+    torch.manual_seed(0)
+    model = TinyCausalModel(vocab_size=32, hidden_size=4)
+    node = SovereignTrainingNode("n", "J", model, [[5, 6, 7], [9]], quality_score=1.0, batch_size=1)
+
+    result = node.run_sovereign_cycle(round_num=1, base_state=_base_state(model))
+
+    assert result.contribution.token_count == 2
+    assert torch.isfinite(torch.tensor(result.contribution.metrics["loss"]))
+    assert all(torch.isfinite(tensor).all() for tensor in result.contribution.local_model_state.values())
+
+
 @given(sovereign_training_nodes())
 def test_base_state_not_mutated_by_cycle(node):
     """run_sovereign_cycle must not modify the caller's base_state dict in-place."""
