@@ -47,6 +47,7 @@ the first failure, so one report lists every problem.
 
 | Check | Finding code | Default |
 | :---- | :----------- | :------ |
+| The node sent only one contribution this round (checked by the gate) | `duplicate-node-id` | on, in the gate |
 | A signed manifest comes with the contribution | `manifest-missing` | off (`member_keys` turns on all four manifest checks) |
 | The sender has a key in the roster | `manifest-signer-unknown` | off |
 | The signature verifies with the sender's key (not edited, not signed by someone else) | `manifest-signature-invalid` | off |
@@ -274,6 +275,12 @@ smallest number of nodes you are willing to let move the shared base; when
 fewer survive, the round leaves the base untouched and the summary records
 `quorum_met=False`.
 
+Each `node_id` may send one contribution per round. When several arrive under
+the same id, none of them is admitted or counted toward the quorum, because the
+gate cannot tell which one the node meant. The summary keeps one report for
+that id, for its first contribution, led by a `duplicate-node-id` finding with
+the number of copies.
+
 Only the latest summary is kept in memory. Pass `summary_path` and the gate
 appends every round's summary to that file as one line of JSON (JSON Lines), so
 the full record lives on disk however long the run is, and
@@ -308,7 +315,8 @@ If the validator is promoted, the same logic is a few lines inside
 - In the gated coordinator, a corrupted node is rejected, the shared base stays
   finite, validation rejections are recorded separately from policy rejections,
   the quorum blocks a lone survivor, and when every node is rejected the shared
-  base does not change.
+  base does not change. Several contributions under one `node_id` are all
+  rejected and never count twice toward the quorum.
 - With well-formed contributions the gated coordinator matches the plain one exactly.
 - The gate keeps only the latest summary in memory, appends every round to the
   summary file as strict JSON that reads back in order, and when that write

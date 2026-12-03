@@ -27,6 +27,7 @@ class ValidationFinding:
 class FindingCode:  # pylint: disable=too-few-public-methods
     """Stable identifiers for the checks the validator performs."""
 
+    DUPLICATE_NODE_ID = "duplicate-node-id"
     BASE_FINGERPRINT_MISSING = "base-fingerprint-missing"
     BASE_FINGERPRINT_MISMATCH = "base-fingerprint-mismatch"
     MANIFEST_MISSING = "manifest-missing"

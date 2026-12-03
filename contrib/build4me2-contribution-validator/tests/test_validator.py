@@ -744,6 +744,49 @@ def test_gate_quorum_blocks_a_lone_survivor_from_owning_the_base() -> None:
         ValidatingConsortiumCoordinator(_model(), min_admitted_nodes=0)
 
 
+def test_gate_does_not_count_one_node_twice_toward_the_quorum() -> None:
+    """Two contributions under one node_id are not two nodes: neither is admitted, and the base stays put."""
+    torch.manual_seed(9)
+    coordinator = ValidatingConsortiumCoordinator(_model(), min_admitted_nodes=2)
+    before = coordinator.shared_base_state
+
+    result = coordinator.run_round([_node("a", 0), _node("a", 10)])
+
+    assert not result.contribution_weights
+    summary = _summary(coordinator)
+    assert summary.admitted_nodes == []
+    assert summary.validation_rejected_nodes == ["a"]
+    assert not summary.quorum_met
+    assert summary.reports["a"].finding_codes == (FindingCode.DUPLICATE_NODE_ID,)
+    assert summary.reports["a"].findings[0].details == {"node_id": "a", "count": 2}
+    _assert_same(before, coordinator.shared_base_state)
+
+
+def test_gate_rejects_every_copy_of_a_duplicated_node_id() -> None:
+    """A corrupt copy cannot hide behind a clean one with the same id; the other nodes still merge."""
+    torch.manual_seed(9)
+    coordinator = ValidatingConsortiumCoordinator(_model(), min_admitted_nodes=2)
+    corrupt = FaultInjectingNode(
+        node_id="a",
+        jurisdiction="A",
+        model=_model(),
+        sovereign_corpus=_corpus(0),
+        quality_score=0.9,
+        local_epochs=1,
+        lr=0.01,
+        fault=inject_nan,
+    )
+
+    result = coordinator.run_round([corrupt, _node("a", 10), _node("b", 20), _node("c", 30)])
+
+    assert result.accepted_nodes == ["b", "c"]
+    summary = _summary(coordinator)
+    assert summary.admitted_nodes == ["b", "c"]
+    assert summary.validation_rejected_nodes == ["a"]
+    assert summary.reports["a"].finding_codes == (FindingCode.DUPLICATE_NODE_ID, FindingCode.NON_FINITE)
+    assert all(torch.isfinite(tensor).all() for tensor in result.shared_base_state.values())
+
+
 def test_gate_matches_plain_coordinator_for_a_model_with_a_non_finite_buffer() -> None:
     """A registered -inf mask buffer is legitimate and does not make the gate diverge from the plain path."""
 
