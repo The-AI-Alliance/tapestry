@@ -176,6 +176,16 @@ def test_tensors_the_validator_cannot_inspect_are_rejected_without_raising() -> 
     assert set(report.finding_codes) == {FindingCode.UNSUPPORTED_TENSOR}
 
 
+def test_conjugate_view_under_a_valid_signature_is_rejected_without_raising() -> None:
+    """A complex conjugate view is fingerprinted by its values; viewing its raw bytes would raise."""
+    signed = _signed(_base_state())
+    conjugated = {name: tensor.to(torch.complex64).conj() for name, tensor in signed.local_model_state.items()}
+    report = _validator().validate(replace(signed, local_model_state=conjugated))
+
+    assert not report.accepted
+    assert FindingCode.DTYPE_MISMATCH in report.finding_codes
+
+
 def test_configuration_errors_fail_early() -> None:
     """Bad rosters and raw-state validation are refused before any contribution is admitted."""
     not_a_key: dict[str, Any] = {"node": b"not a key"}

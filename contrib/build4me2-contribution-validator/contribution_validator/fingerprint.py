@@ -33,7 +33,9 @@ def fingerprint_state(state: ModelState) -> str:
     """Return the fingerprint of a model state as ``sha256:<hex digest>``."""
     digest = hashlib.sha256()
     for name in sorted(state):
-        tensor = state[name].detach().to(device="cpu").contiguous()
+        # A conjugate view stores unconjugated bytes and cannot be viewed as
+        # uint8, so it is materialized first. Other tensors pass through as is.
+        tensor = state[name].detach().to(device="cpu").resolve_conj().contiguous()
         digest.update(name.encode("utf-8"))
         digest.update(b"\0")
         digest.update(str(tensor.dtype).encode("ascii"))
