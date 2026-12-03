@@ -56,6 +56,7 @@ the first failure, so one report lists every problem.
 | Every expected tensor is present | `missing-parameter` | on |
 | No tensors the base does not have | `unexpected-parameter` | on |
 | Every value is a `torch.Tensor` | `not-a-tensor` | on |
+| Every tensor is dense and holds data (not sparse, nested, MKL-DNN, meta, or quantized) | `unsupported-tensor` | on |
 | Shapes match the base | `shape-mismatch` | on |
 | Tensor is on the same device as the base | `device-mismatch` | on |
 | Dtypes match the base (exact, or any float for a float base) | `dtype-mismatch` | on, `exact` |
@@ -291,6 +292,11 @@ If the validator is promoted, the same logic is a few lines inside
 - A well-formed contribution from a real node cycle is accepted with full statistics.
 - Missing, unexpected, wrongly shaped, wrongly typed, non-tensor, NaN, and infinite
   contributions are each rejected with the right finding and evidence.
+- Sparse, nested, MKL-DNN, meta, and quantized tensors are rejected as
+  `unsupported-tensor` instead of raising, in a contribution, under a valid
+  signature, and in the gate, where the other nodes still merge. A shared base
+  made of them is refused when the validator is built. A float8 contribution
+  is measured against a float32 base.
 - The dtype policy distinguishes `exact` from `float-compatible`, integer
   buffers must always match exactly, and a float32 value that would overflow a
   float16 base is rejected under the relaxed policy.

@@ -167,6 +167,15 @@ def test_non_tensor_values_are_rejected_without_raising() -> None:
     assert report.finding_codes == (FindingCode.NOT_A_TENSOR,)
 
 
+def test_tensors_the_validator_cannot_inspect_are_rejected_without_raising() -> None:
+    """Sparse weights under a valid signature are rejected as such; fingerprinting them would raise."""
+    signed = _signed(_base_state())
+    sparse = {name: tensor.to_sparse() for name, tensor in signed.local_model_state.items()}
+    report = _validator().validate(replace(signed, local_model_state=sparse))
+
+    assert set(report.finding_codes) == {FindingCode.UNSUPPORTED_TENSOR}
+
+
 def test_configuration_errors_fail_early() -> None:
     """Bad rosters and raw-state validation are refused before any contribution is admitted."""
     not_a_key: dict[str, Any] = {"node": b"not a key"}

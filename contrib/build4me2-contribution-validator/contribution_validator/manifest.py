@@ -34,6 +34,7 @@ from .fingerprint import (
     FingerprintingNode,
     declared_base_fingerprint,
     fingerprint_state,
+    unsupported_tensor_kind,
     with_base_fingerprint,
 )
 
@@ -123,8 +124,9 @@ def verify_manifest(
     trustworthy after any of them. Otherwise every field that differs from the
     contribution, the round being run (``round_num``), or the shared base
     (``base_fingerprint``) is reported. The tensor fingerprint is not compared
-    when the state holds non-tensors, since those are already rejected as
-    ``not-a-tensor``.
+    when the state holds non-tensors or tensors the validator cannot inspect,
+    since those are already rejected as ``not-a-tensor`` or
+    ``unsupported-tensor``.
     """
     manifest = getattr(contribution, "manifest", None)
     signature = getattr(contribution, "signature", None)
@@ -160,7 +162,7 @@ def verify_manifest(
         "token_count": contribution.token_count,
     }
     state = contribution.local_model_state
-    if all(isinstance(tensor, torch.Tensor) for tensor in state.values()):
+    if all(isinstance(tensor, torch.Tensor) and unsupported_tensor_kind(tensor) is None for tensor in state.values()):
         expected["contribution_fingerprint"] = fingerprint_state(state)
     return [
         ValidationFinding(

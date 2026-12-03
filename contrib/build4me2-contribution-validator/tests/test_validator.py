@@ -438,6 +438,69 @@ def test_device_mismatch_is_reported_and_the_tensor_is_still_measured() -> None:
     assert report.global_stats.compared_tensor_count == len(base)
 
 
+# Each converts a dense tensor into a kind the validator cannot inspect, keyed by the kind it reports.
+_UNSUPPORTED_CONVERSIONS: dict[str, Callable[[torch.Tensor], torch.Tensor]] = {
+    "nested": lambda tensor: torch.nested.nested_tensor(list(tensor)),
+    "torch.sparse_coo": lambda tensor: tensor.to_sparse(),
+    "torch.sparse_csr": lambda tensor: tensor.to_sparse_csr(),
+    "torch._mkldnn": lambda tensor: tensor.to_mkldnn(),
+    "meta": lambda tensor: torch.empty_like(tensor, device="meta"),
+    "quantized": lambda tensor: torch.quantize_per_tensor(tensor, 0.1, 0, torch.qint8),
+}
+
+
+def _unsupported(kind: str, tensor: torch.Tensor) -> torch.Tensor:
+    if kind == "torch._mkldnn" and not torch.backends.mkldnn.is_available():
+        pytest.skip("this PyTorch build has no MKL-DNN support")
+    return _UNSUPPORTED_CONVERSIONS[kind](tensor)
+
+
+@pytest.mark.parametrize("kind", list(_UNSUPPORTED_CONVERSIONS))
+def test_tensor_the_validator_cannot_inspect_is_rejected_without_raising(kind: str) -> None:
+    """A sparse, nested, meta, or quantized contribution is a finding, and the other tensors are still measured."""
+    base = _base_state()
+    state = dict(_trained_state())
+    name = next(iter(base))
+    state[name] = _unsupported(kind, state[name])
+
+    report = ContributionValidator(base).validate_state("node", 1, state)
+
+    assert report.finding_codes == (FindingCode.UNSUPPORTED_TENSOR,)
+    assert report.findings[0].tensor_name == name
+    assert report.findings[0].details == {"kind": kind}
+    assert name not in report.layer_stats
+    assert report.global_stats.compared_tensor_count == len(base) - 1
+    json.dumps(report.to_dict(), allow_nan=False)
+
+
+@pytest.mark.parametrize("kind", list(_UNSUPPORTED_CONVERSIONS))
+def test_reference_the_validator_cannot_inspect_fails_early(kind: str) -> None:
+    """A shared base the checks cannot read is a configuration error with a clear message."""
+    base = _base_state()
+    name = next(iter(base))
+    base[name] = _unsupported(kind, base[name])
+
+    with pytest.raises(ValueError, match="needs dense tensors"):
+        ContributionValidator(base)
+
+
+@pytest.mark.parametrize(
+    ("policy", "codes"),
+    [(DtypePolicy.EXACT, (FindingCode.DTYPE_MISMATCH,)), (DtypePolicy.FLOAT_COMPATIBLE, ())],
+)
+def test_float8_contribution_is_measured_against_a_float32_base(policy: DtypePolicy, codes: tuple[str, ...]) -> None:
+    """PyTorch cannot compare float8 with float32 directly; the validator still measures the update."""
+    base = {"w": torch.ones(2, 3)}
+    validator = ContributionValidator(base, ValidationLimits(dtype_policy=policy))
+
+    report = validator.validate_state("node", 1, {"w": torch.full((2, 3), 2.0).to(torch.float8_e4m3fn)})
+    nan_report = validator.validate_state("node", 1, {"w": torch.full((2, 3), float("nan")).to(torch.float8_e4m3fn)})
+
+    assert report.finding_codes == codes
+    assert report.layer_stats["w"].delta_l2 == pytest.approx(math.sqrt(6.0))
+    assert nan_report.finding_codes == (*codes, FindingCode.NON_FINITE)
+
+
 def test_empty_tensors_are_accepted_with_zero_statistics() -> None:
     """A zero-element tensor (for example an empty buffer) compares as a zero update."""
     base = {"empty": torch.zeros(0), "weight": torch.ones(2)}
@@ -667,6 +730,28 @@ def test_gate_excludes_corrupted_node_and_records_reports() -> None:
     )
     # The corrupt node still owns its (uncorrupted) sovereign artifact.
     assert "corrupt" in coordinator.sovereign_artifacts
+
+
+def test_gate_rejects_a_contribution_it_cannot_inspect_and_merges_the_rest() -> None:
+    """One node sending sparse tensors does not stop the round for everyone else."""
+    torch.manual_seed(3)
+    coordinator = ValidatingConsortiumCoordinator(_model())
+    sparse = FaultInjectingNode(
+        node_id="sparse",
+        jurisdiction="Sparse",
+        model=_model(),
+        sovereign_corpus=_corpus(20),
+        quality_score=0.95,
+        local_epochs=1,
+        lr=0.01,
+        fault=lambda state: {name: tensor.to_sparse() for name, tensor in state.items()},
+    )
+
+    result = coordinator.run_round([_node("clean-a", 0), _node("clean-b", 10), sparse])
+
+    assert result.accepted_nodes == ["clean-a", "clean-b"]
+    assert result.rejected_nodes == ["sparse"]
+    assert set(_summary(coordinator).reports["sparse"].finding_codes) == {FindingCode.UNSUPPORTED_TENSOR}
 
 
 def test_gate_leaves_shared_base_unchanged_when_every_node_is_rejected() -> None:
