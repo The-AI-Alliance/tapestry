@@ -16,6 +16,11 @@ from .messages import (
     SovereignModelArtifact,
 )
 
+# Target positions past the end of a sequence hold this value so the loss skips
+# them. It is CrossEntropyLoss's default ignore_index, passed explicitly so the
+# padding and the loss cannot drift apart.
+_IGNORE_INDEX = -100
+
 
 # pylint: disable=too-many-instance-attributes,too-few-public-methods
 # pylint: disable=too-many-arguments,too-many-positional-arguments
@@ -46,7 +51,9 @@ class SovereignTrainingNode:
         self.lr = lr
         self.batch_size = batch_size
         self.latest_artifact: SovereignModelArtifact | None = None
-        self._dataloader = self._build_dataloader(sovereign_corpus)
+        input_ids, target_ids = self._next_token_pairs(sovereign_corpus)
+        self._token_count = int((target_ids != _IGNORE_INDEX).sum().item())
+        self._dataloader = DataLoader(TensorDataset(input_ids, target_ids), batch_size=batch_size, shuffle=True)
 
     def run_sovereign_cycle(self, round_num: int, base_state: ModelState) -> SovereignCycleResult:
         """Run local Contributed CPT and return artifact plus weight vector contribution."""
@@ -71,27 +78,38 @@ class SovereignTrainingNode:
             round_num=round_num,
             local_model_state=sovereign_state,
             quality_score=self.quality_score,
-            token_count=sum(input_ids.numel() for input_ids, _target_ids in self._dataloader),
+            token_count=self._token_count,
             metrics=metrics,
         )
         return SovereignCycleResult(artifact=artifact, contribution=contribution)
 
-    def _build_dataloader(self, corpus: Sequence[list[int]]) -> DataLoader[tuple[torch.Tensor, ...]]:
+    @staticmethod
+    def _next_token_pairs(corpus: Sequence[list[int]]) -> tuple[torch.Tensor, torch.Tensor]:
+        """Return padded ``(input_ids, target_ids)`` for next-token training.
+
+        Sequences of different lengths are padded to the longest one. Padded
+        inputs use token 0 and come after a sequence's real tokens, so a causal
+        model's predictions for the real tokens do not depend on them. Padded
+        targets use ``_IGNORE_INDEX``, so padding is never trained on.
+
+        A one-token sequence has no next-token target and is skipped. This also
+        keeps a batch from being all padding, whose loss would be NaN.
+        """
         if not corpus:
             raise ValueError("sovereign_corpus must contain at least one sequence")
-        max_len = max(len(sample) for sample in corpus)
-        if max_len < 2:
+        usable = [sample for sample in corpus if len(sample) >= 2]
+        if not usable:
             raise ValueError("sovereign_corpus sequences must contain at least 2 tokens")
 
-        padded = [sample + [0] * (max_len - len(sample)) for sample in corpus]
-        tensor = torch.tensor(padded, dtype=torch.long)
-        dataset = TensorDataset(tensor[:, :-1], tensor[:, 1:])
-        return DataLoader(dataset, batch_size=self.batch_size, shuffle=True)
+        longest = max(len(sample) for sample in usable)
+        input_ids = [sample[:-1] + [0] * (longest - len(sample)) for sample in usable]
+        target_ids = [sample[1:] + [_IGNORE_INDEX] * (longest - len(sample)) for sample in usable]
+        return torch.tensor(input_ids, dtype=torch.long), torch.tensor(target_ids, dtype=torch.long)
 
     def _train_locally(self) -> float:
         self.model.train()
         optimizer = torch.optim.AdamW(self.model.parameters(), lr=self.lr)
-        criterion = nn.CrossEntropyLoss()
+        criterion = nn.CrossEntropyLoss(ignore_index=_IGNORE_INDEX)
         total_loss = 0.0
         steps = 0
 
