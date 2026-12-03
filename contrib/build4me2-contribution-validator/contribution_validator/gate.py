@@ -12,8 +12,9 @@ from __future__ import annotations
 
 import json
 import os
+from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -25,10 +26,11 @@ from tapestry.training.consortium import (
     ConsortiumRoundResult,
     ContributionPolicy,
     OuterMerge,
+    SovereignContribution,
     SovereignTrainingNode,
 )
 
-from .findings import ContributionValidationReport
+from .findings import ContributionValidationReport, FindingCode, ValidationFinding
 from .limits import ValidationLimits
 from .manifest import member_key_roster
 from .validator import ContributionValidator
@@ -95,6 +97,12 @@ class ValidatingConsortiumCoordinator(ConsortiumCoordinator):
     When it is given, a contribution is admitted only with a manifest its
     sender signed for the current round; see
     :mod:`contribution_validator.manifest`.
+
+    Each ``node_id`` may send one contribution per round. When several arrive
+    under the same id, none of them is admitted: the gate cannot tell which
+    one the node meant, and counting each would let one node meet the quorum
+    alone. The summary keeps one report per id, for the first contribution,
+    with a ``duplicate-node-id`` finding.
     """
 
     def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
@@ -141,14 +149,14 @@ class ValidatingConsortiumCoordinator(ConsortiumCoordinator):
             self.sovereign_artifacts[result.artifact.node_id] = result.artifact
 
         contributions = [result.contribution for result in cycle_results]
-        reports = {contribution.node_id: validator.validate(contribution) for contribution in contributions}
+        reports = _validate_once_per_node(validator, contributions)
         admitted = [contribution for contribution in contributions if reports[contribution.node_id].accepted]
         quorum_met = len(admitted) >= self.min_admitted_nodes
         self._record(
             GateRoundSummary(
                 round_num=self._round,
                 base_fingerprint=validator.reference_fingerprint,
-                validation_rejected_nodes=[c.node_id for c in contributions if not reports[c.node_id].accepted],
+                validation_rejected_nodes=[node_id for node_id, report in reports.items() if not report.accepted],
                 admitted_nodes=[contribution.node_id for contribution in admitted],
                 quorum_met=quorum_met,
                 min_admitted_nodes=self.min_admitted_nodes,
@@ -178,3 +186,25 @@ class ValidatingConsortiumCoordinator(ConsortiumCoordinator):
             contribution_weights=weights,
             outer_merge_strategy=self.outer_merge.strategy.value,
         )
+
+
+def _validate_once_per_node(
+    validator: ContributionValidator, contributions: Sequence[SovereignContribution]
+) -> dict[str, ContributionValidationReport]:
+    """Validate each node's first contribution, and reject every node that sent more than one."""
+    counts = Counter(contribution.node_id for contribution in contributions)
+    reports: dict[str, ContributionValidationReport] = {}
+    for contribution in contributions:
+        if contribution.node_id in reports:
+            continue
+        report = validator.validate(contribution)
+        count = counts[contribution.node_id]
+        if count > 1:
+            duplicate = ValidationFinding(
+                code=FindingCode.DUPLICATE_NODE_ID,
+                message=f"node {contribution.node_id!r} sent {count} contributions this round; none is admitted",
+                details={"node_id": contribution.node_id, "count": count},
+            )
+            report = replace(report, accepted=False, findings=(duplicate, *report.findings))
+        reports[contribution.node_id] = report
+    return reports
