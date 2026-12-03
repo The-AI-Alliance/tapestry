@@ -301,7 +301,9 @@ If the validator is promoted, the same logic is a few lines inside
 - Huge finite updates measure correctly; an update that overflows float64 is a
   finding, and the report still serializes to strict JSON (no NaN or Infinity).
 - Per-layer and global magnitude limits reject oversized updates and pass
-  ordinary ones.
+  ordinary ones. Group rules for the relative limit match exact names before
+  patterns, apply the first matching pattern, fall back to the single value,
+  and record the matched pattern in the finding; malformed rules are refused.
 - Validation never mutates the reference state or the contribution, and the
   validator's reference is a private copy.
 - Reports are deterministic.
@@ -341,8 +343,9 @@ If the validator is promoted, the same logic is a few lines inside
   in another language would have to reproduce them exactly; a standard
   canonical form belongs with the message protocol (#282).
 - No adversarial detection. Magnitude limits catch gross faults, not crafted updates.
-- Limits are global to a round. Per-tensor-group limits (for example embeddings
-  versus attention) would be a natural next step once there is data to set them.
+- Only `max_layer_relative_update` can be set per group of tensors.
+  `max_layer_update_norm` and `max_abs_delta` still apply one value to every
+  tensor.
 - Integer and boolean tensors (for example batch-norm counters) get the same
   coverage, shape, dtype, and magnitude treatment as floats; their statistics
   are computed after casting to float64.
