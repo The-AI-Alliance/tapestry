@@ -3,13 +3,15 @@
 # Creates a new release in the GitHub repo.
 #---------------------------------------------------------------------------
 
-script=$0
+SCRIPT=$0
+DIR=$(dirname $SCRIPT)
+source $DIR/common.sh
 
 help() {
 	cat << EOF
 Create a new release in the GitHub repo.
 
-Usage: $script [-h|--help] [-n|--noop] [-v|--verbose] milestone version
+Usage: $SCRIPT [-h|--help] [-n|--noop] [-v|--verbose] milestone version
 
 Where the arguments are the following:
 -h | --help            Print this message and exit
@@ -24,41 +26,6 @@ version                The version string, of the form "VX.Y.Z".
 If one or both of the milestone and version arguments aren't provided, you will be
 prompted for them.
 EOF
-}
-
-error() {
-	NO_EXIT=false
-	SHOW_HELP=false
-	args=()
-	for arg in "$@"
-	do
-		case $arg in
-		--no-exit)
-			NO_EXIT=true
-			;;
-		--show-help)
-			SHOW_HELP=true
-			;;
-		*)
-			args+=("$arg")
-			;;
-		esac
-	done
-	echo "ERROR: ${args[@]}"
-	$NO_EXIT && return 0
-	$SHOW_HELP || exit 1
-	echo
-	echo "Help:"
-	help
-	exit 1
-}
-
-info() {
-	echo "INFO:  $@"
-}
-
-tip() {
-	echo "TIP:   $@"
 }
 
 milestone=
@@ -153,8 +120,12 @@ then
 	info "First, we will make sure we are starting on the 'main' branch."
 	# If creating, we must start on main:
 	main_branch=$(git rev-parse --abbrev-ref HEAD)
-	[[ $main_branch != main ]] && info "Switching to main..." && $NOOP git checkout main
-	$NOOP git checkout -b $release_branch
+	if [[ $main_branch != main ]]
+	then
+		info "Switching to main..."
+		$NOOP git checkout main
+		$NOOP git checkout -b $release_branch
+	fi
 else
 	info "Release branch '$release_branch' already exists."
 	$NOOP git checkout $release_branch
@@ -194,7 +165,7 @@ read -q "REPLY?Did all actions complete successfully? [y/n] "
 if [[ $REPLY != 'y' ]]
 then
 	echo
-	error "Look at the action details and fix any problems found, then run $script again."
+	error "Look at the action details and fix any problems found, then run $SCRIPT again."
 	exit 1
 fi
 
@@ -204,13 +175,14 @@ info "Use the GitHub CLI tool 'gh' to create a release."
 command -v gh > /dev/null
 if [[ $? -ne 0 ]]
 then
-	error --no-exit "The GitHub CLI tool 'gh' was not found. Do this instead:"
-	error --no-exit "1. Open https://github.com/The-AI-Alliance/tapestry/releases/new"
-	error --no-exit "2. Use the 'Tag: Select tag' menu to select $release_tag."
-	error --no-exit "3. Use the 'Target: ...' menu to select $release_branch."
-	error --no-exit "4. Enter '$release_tag' for the title and any other wording you prefer."
-	error --no-exit "5. Click the 'Generate release notes' button."
-	error --no-exit "6. Click the 'Publish release' button."
+	cat <<EOF | warning "The GitHub CLI tool 'gh' was not found. Do this instead:" --
+		1. Open https://github.com/The-AI-Alliance/tapestry/releases/new
+		2. Use the 'Tag: Select tag' menu to select $release_tag.
+		3. Use the 'Target: ...' menu to select $release_branch.
+		4. Enter '$release_tag' for the title and any other wording you prefer.
+		5. Click the 'Generate release notes' button.
+		6. Click the 'Publish release' button.
+EOF
 	exit 0
 fi
 
