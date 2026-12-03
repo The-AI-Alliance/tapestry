@@ -36,6 +36,7 @@ class FindingCode:  # pylint: disable=too-few-public-methods
     MISSING_PARAMETER = "missing-parameter"
     UNEXPECTED_PARAMETER = "unexpected-parameter"
     NOT_A_TENSOR = "not-a-tensor"
+    UNSUPPORTED_TENSOR = "unsupported-tensor"
     SHAPE_MISMATCH = "shape-mismatch"
     DEVICE_MISMATCH = "device-mismatch"
     DTYPE_MISMATCH = "dtype-mismatch"

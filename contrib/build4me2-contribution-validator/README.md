@@ -56,6 +56,7 @@ the first failure, so one report lists every problem.
 | Every expected tensor is present | `missing-parameter` | on |
 | No tensors the base does not have | `unexpected-parameter` | on |
 | Every value is a `torch.Tensor` | `not-a-tensor` | on |
+| Every tensor is dense and holds data (not sparse, nested, MKL-DNN, meta, or quantized) | `unsupported-tensor` | on |
 | Shapes match the base | `shape-mismatch` | on |
 | Tensor is on the same device as the base | `device-mismatch` | on |
 | Dtypes match the base (exact, or any float for a float base) | `dtype-mismatch` | on, `exact` |
@@ -82,8 +83,9 @@ so merging them corrupts the round without tripping any of the checks above.
 
 `fingerprint_state` computes a deterministic SHA-256 digest of a model state
 (every tensor's name, dtype, shape, and raw bytes, in sorted name order). It is
-independent of dict order, device, and memory layout, and it covers integer
-buffers, bfloat16, scalars, and non-finite values.
+independent of dict order, device, and memory layout (a conjugate view is
+hashed by its values), and it covers integer buffers, bfloat16, scalars, and
+non-finite values.
 
 - The coordinator's round summary records the fingerprint of the base it
   published (`GateRoundSummary.base_fingerprint`).
@@ -291,6 +293,12 @@ If the validator is promoted, the same logic is a few lines inside
 - A well-formed contribution from a real node cycle is accepted with full statistics.
 - Missing, unexpected, wrongly shaped, wrongly typed, non-tensor, NaN, and infinite
   contributions are each rejected with the right finding and evidence.
+- Sparse, nested, MKL-DNN, meta, and quantized tensors are rejected as
+  `unsupported-tensor` instead of raising, in a contribution, under a valid
+  signature, and in the gate, where the other nodes still merge. A shared base
+  made of them is refused when the validator is built. A float8 contribution
+  is measured against a float32 base, and a complex conjugate view under a
+  valid signature is rejected without raising.
 - The dtype policy distinguishes `exact` from `float-compatible`, integer
   buffers must always match exactly, and a float32 value that would overflow a
   float16 base is rejected under the relaxed policy.
