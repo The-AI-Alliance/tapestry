@@ -3,13 +3,15 @@
 # Creates a new release in the GitHub repo.
 #---------------------------------------------------------------------------
 
-script=$0
+SCRIPT=$0
+DIR=$(dirname $SCRIPT)
+source $DIR/common.sh
 
 help() {
 	cat << EOF
 Create a new release in the GitHub repo.
 
-Usage: $script [-h|--help] [-n|--noop] [-v|--verbose] milestone version
+Usage: $SCRIPT [-h|--help] [-n|--noop] [-v|--verbose] milestone version
 
 Where the arguments are the following:
 -h | --help            Print this message and exit
@@ -26,41 +28,6 @@ prompted for them.
 EOF
 }
 
-error() {
-	NO_EXIT=false
-	SHOW_HELP=false
-	args=()
-	for arg in "$@"
-	do
-		case $arg in
-		--no-exit)
-			NO_EXIT=true
-			;;
-		--show-help)
-			SHOW_HELP=true
-			;;
-		*)
-			args+=("$arg")
-			;;
-		esac
-	done
-	echo "ERROR: ${args[@]}"
-	$NO_EXIT && return 0
-	$SHOW_HELP || exit 1
-	echo
-	echo "Help:"
-	help
-	exit 1
-}
-
-info() {
-	echo "INFO:  $@"
-}
-
-tip() {
-	echo "TIP:   $@"
-}
-
 milestone=
 version=
 CHECK=false
@@ -73,7 +40,7 @@ do
 			exit 0
 			;;
 		-n|--n*)
-			NOOP=info
+			NOOP=code
 			;;
 		-v|--v*)
 			VERBOSE=echo
@@ -121,18 +88,18 @@ then
 	do
 		error --no-exit "$err"
 	done
-	show_help=--show-help
+	show_help=--help
 	$CHECK && show_help=
 	error $show_help
 elif $CHECK
 then
-	info "Milestone value ($milestone) and version value ($version) are valid." && exit 0
+	info "Milestone value ${CODE}$milestone${_END} and version value ${CODE}$version${_END} are valid." && exit 0
 fi
 
 release_branch="releases/$milestone"
 release_tag="$milestone-$version"
 
-info "Check if the release branch already exists (e.g., we are patching a release...),"
+info "Check if the release branch ${CODE}$release_branch${_END} already exists (e.g., we are patching a release...),"
 info "either a local or remote branch. If so, check it out; if not, create it."
 
 create_branch=false
@@ -149,14 +116,18 @@ fi
 
 if $create_branch
 then
-	info "Release branch '$release_branch' needs to be created."
-	info "First, we will make sure we are starting on the 'main' branch."
+	info "Release branch ${CODE}$release_branch${_END} needs to be created."
+	info "First, we will make sure we are starting on the ${CODE}main${_END} branch."
 	# If creating, we must start on main:
 	main_branch=$(git rev-parse --abbrev-ref HEAD)
-	[[ $main_branch != main ]] && info "Switching to main..." && $NOOP git checkout main
-	$NOOP git checkout -b $release_branch
+	if [[ $main_branch != main ]]
+	then
+		info "Switching to ${CODE}main${_END} ..."
+		$NOOP git checkout main
+		$NOOP git checkout -b $release_branch
+	fi
 else
-	info "Release branch '$release_branch' already exists."
+	info "Release branch ${CODE}$release_branch${_END} already exists."
 	$NOOP git checkout $release_branch
 fi
 
@@ -165,12 +136,12 @@ fi
 if [[ -z $NOOP ]]  # This logic will fail here if we are in NOOP mode, so skip it.
 then
 	release_branch2=$(git rev-parse --abbrev-ref HEAD)
-	[[ $release_branch2 != $release_branch ]] && error "BUG: We should be on the $release_branch branch, but we are on $release_branch2 instead!!"
+	[[ $release_branch2 != $release_branch ]] && error "BUG: We should be on the ${CODE}$release_branch${_END} branch, but we are on ${CODE}$release_branch2${_END} instead!!"
 else
-	info "Now working on the $release_branch branch."
+	info "Now working on the ${CODE}$release_branch${_END} branch."
 fi
 
-info "Tag the release branch. Use --force in case we tried once before, hard to fix bugs,"
+info "Tag the release branch. Use ${CODE}--force${_END} in case we tried once before, had to fix bugs,"
 info "and are now trying again. (This is not ideal...)"
 
 $NOOP git tag --force $release_tag
@@ -181,36 +152,39 @@ $NOOP git push --set-upstream origin $release_branch
 $NOOP git push --tags
 
 info "Now opening the actions page. Please confirm that any actions invoked complete successfully."
-tip  "If 'open https://github.com/The-AI-Alliance/tapestry/actions' doesn't work on your system,"
-tip  "try using ⌘-click or ^-click on the URL or copy and paste it into a browser window."
-info "Hit ENTER to continue..."
+tip  "If ${CODE}open https://github.com/The-AI-Alliance/tapestry/actions${_END} doesn't work on your system,"
+tip  "try using ${CODE}⌘-click${_END} or ${CODE}^-click${_END} on the URL or copy and paste it into a browser window."
+info -n "Hit ${BOLD}ENTER${_END_BOLD} to continue..."
 read discard
-echo
+info ""
 
 $NOOP open https://github.com/The-AI-Alliance/tapestry/actions
 
-echo
-read -q "REPLY?Did all actions complete successfully? [y/n] "
-if [[ $REPLY != 'y' ]]
-then
-	echo
-	error "Look at the action details and fix any problems found, then run $script again."
-	exit 1
-fi
+info ""
+info -n "Did ${BOLD}All${_END_BOLD} of the GitHub repo actions ${BOLD}SUCCEED${_END_BOLD}? [Y/n] "
+read REPLY
+case $REPLY in
+	n*|N*)
+		error "Look at the action details and fix any problems found, then run ${CODE}$SCRIPT${_END} again."
+		;;
+	*)
+		;;
+esac
 
-echo
-info "Use the GitHub CLI tool 'gh' to create a release."
+info ""
+info "Use the GitHub CLI tool ${CODE}gh${_END} to create a release."
 
 command -v gh > /dev/null
 if [[ $? -ne 0 ]]
 then
-	error --no-exit "The GitHub CLI tool 'gh' was not found. Do this instead:"
-	error --no-exit "1. Open https://github.com/The-AI-Alliance/tapestry/releases/new"
-	error --no-exit "2. Use the 'Tag: Select tag' menu to select $release_tag."
-	error --no-exit "3. Use the 'Target: ...' menu to select $release_branch."
-	error --no-exit "4. Enter '$release_tag' for the title and any other wording you prefer."
-	error --no-exit "5. Click the 'Generate release notes' button."
-	error --no-exit "6. Click the 'Publish release' button."
+	cat <<EOF | warning "The GitHub CLI tool ${CODE}gh${_END} was not found. Do this instead:" --
+		1. Open ${CODE}https://github.com/The-AI-Alliance/tapestry/releases/new${_END}
+		2. Use the ${CODE}Tag: Select tag${_END} menu to select ${CODE}$release_tag${_END}.
+		3. Use the ${CODE}Target: ...${_END} menu to select ${CODE}$release_branch${_END}.
+		4. Enter ${CODE}$release_tag${_END} for the title and any other wording you prefer.
+		5. Click the ${CODE}Generate release notes${_END} button.
+		6. Click the ${CODE}Publish release${_END} button.
+EOF
 	exit 0
 fi
 
@@ -218,18 +192,18 @@ notes_flag=--generate-notes
 first_release_tag=${release_tag%.*}.0  # What was the first release tag string for this release branch?
 if [[ $release_tag != $first_release_tag ]]
 then
-	info "This appears to be a patch release $release_tag. Computing release notes starting from $first_release_tag"
+	info "This appears to be a patch release ${CODE}$release_tag${_END}. Computing release notes starting from ${CODE}$first_release_tag${_END}"
 	notes_flag="--notes-start-tag $first_release_tag"
 fi
-info "Create the release:"
-echo
-info "gh release create $release_tag --target $release_branch --verify-tag $notes_flag"
+info ""
+info "${CODE}gh release create $release_tag --target $release_branch --verify-tag $notes_flag${_END}"
 [[ -z $NOOP ]] && gh release create $release_tag --target $release_branch --verify-tag $notes_flag
 
-echo
-info "Done! Please review the release. Opening https://github.com/The-AI-Alliance/tapestry/releases/tag/$release_tag ..."
-info "Hit ENTER to continue..."
+info ""
+info "Done! Please review the release. Opening ${CODE}https://github.com/The-AI-Alliance/tapestry/releases/tag/$release_tag${_END}"
+info -n "Hit ${BOLD}ENTER${_END_BOLD} to continue..."
 read discard
+info ""
 $NOOP open https://github.com/The-AI-Alliance/tapestry/releases/tag/$release_tag
-echo
+info ""
 info "Finished!"

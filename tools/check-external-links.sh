@@ -4,7 +4,10 @@
 #---------------------------------------------------------------------------
 
 default_path="website"
-script=$0
+
+SCRIPT=$0
+DIR=$(dirname $SCRIPT)
+source $DIR/common.sh
 
 help() {
 	cat << EOF
@@ -27,7 +30,7 @@ it won't be checked for the target!
 It doesn't exit with an error if such links are found, because in some
 cases, this might be intentional.
 
-Usage: $script [-h|--help] [-n|--noop] [-v|--verbose] [path1 ...]
+Usage: $SCRIPT [-h|--help] [-n|--noop] [-v|--verbose] [path1 ...]
 
 Where the arguments are the following:
 -h | --help            Print this message and exit
@@ -43,15 +46,6 @@ NOTES:
 EOF
 }
 
-error() {
-	for arg in "$@"
-	do
-		echo "ERROR: $arg"
-	done
-	echo "Try: $script --help"
-	exit 1
-}
-
 paths=()
 : ${VERBOSE=}
 while [[ $# -gt 0 ]]
@@ -62,13 +56,13 @@ do
 			exit 0
 			;;
 		-n|--n*)
-			NOOP=echo
+			NOOP=code
 			;;
 		-v|--v*)
-			VERBOSE=echo
+			VERBOSE=info
 			;;
 		-*)
-			error "Unrecognized option: $1"
+			error --help "Unrecognized option: ${CODE}$1${_END}"
 			;;
 		*)
 			paths+=("$1")
@@ -83,15 +77,14 @@ eg=$(which egrep)
 # Use a somewhat complicated script to find the URLs starting
 # with http, print only the matches and then filter out the 
 # URLs that contain "target". It won't work perfectly, but ...
-[[ -n "$VERBOSE" ]] && echo "Checking markdown files:"
+[[ -n "$VERBOSE" ]] && info "Checking ${CODE}Markdown${_END} files:"
 for path in "${paths[@]}"
 do
-	[[ -d "$path" ]] || error "\"$path\" doesn't exist! Exiting..."
+	[[ -d "$path" ]] || error "Path ${CODE}$path${_END} doesn't exist! Exiting..."
 
 	if [[ -n "$VERBOSE" ]]
 	then
-		dir=$([[ -d "$path" ]] && echo "(directory)")
-		echo "$path $dir"
+		info "directory: ${CODE}$path${_END} ..."
 	fi
 	$NOOP $eg -nHoR '\(https?[^)]+\)(\S*)' \
 		--include '*.markdown' --include '*.md' \
@@ -110,13 +103,12 @@ do
 		$path | $eg -v 'target=' | $eg -v '\.(jpg|jpeg|png|svg|mp3|mp4)'
 done
 
-[[ -n "$VERBOSE" ]] && echo "Checking HTML files:"
+[[ -n "$VERBOSE" ]] && info "Checking ${CODE}HTML${_END} files:"
 for path in "${paths[@]}"
 do
 	if [[ -n "$VERBOSE" ]]
 	then
-		dir=$([[ -d "$path" ]] && echo "(directory)")
-		echo "$path $dir"
+		info "directory: ${CODE}$path${_END} ..."
 	fi
 	$NOOP $eg -nHoR '<a\s*href="https?[^>]+>' \
 		--include '*.html' \

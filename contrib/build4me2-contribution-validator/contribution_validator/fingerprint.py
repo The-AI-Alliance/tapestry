@@ -33,7 +33,9 @@ def fingerprint_state(state: ModelState) -> str:
     """Return the fingerprint of a model state as ``sha256:<hex digest>``."""
     digest = hashlib.sha256()
     for name in sorted(state):
-        tensor = state[name].detach().to(device="cpu").contiguous()
+        # A conjugate view stores unconjugated bytes and cannot be viewed as
+        # uint8, so it is materialized first. Other tensors pass through as is.
+        tensor = state[name].detach().to(device="cpu").resolve_conj().contiguous()
         digest.update(name.encode("utf-8"))
         digest.update(b"\0")
         digest.update(str(tensor.dtype).encode("ascii"))
@@ -43,6 +45,27 @@ def fingerprint_state(state: ModelState) -> str:
         digest.update(tensor.reshape(-1).view(torch.uint8).numpy().tobytes())
         digest.update(b"\0")
     return FINGERPRINT_PREFIX + digest.hexdigest()
+
+
+def unsupported_tensor_kind(tensor: torch.Tensor) -> str | None:
+    """The kind of ``tensor`` if the contribution checks cannot read it, else ``None``.
+
+    The validator needs a dense tensor with real values for elementwise
+    comparisons, ``isfinite``, and norms, and :func:`fingerprint_state` needs
+    its raw bytes. Nested, sparse, MKL-DNN, meta, and quantized tensors lack
+    some of those operations or hold no data, and inspecting them raises
+    inside PyTorch. Nested is tested first because a nested tensor reports the
+    ordinary strided layout.
+    """
+    if tensor.is_nested:
+        return "nested"
+    if tensor.layout != torch.strided:
+        return str(tensor.layout)
+    if tensor.is_meta:
+        return "meta"
+    if tensor.is_quantized:
+        return "quantized"
+    return None
 
 
 def fingerprint_model(model: nn.Module) -> str:

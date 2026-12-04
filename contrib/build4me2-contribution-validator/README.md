@@ -47,6 +47,7 @@ the first failure, so one report lists every problem.
 
 | Check | Finding code | Default |
 | :---- | :----------- | :------ |
+| The node sent only one contribution this round (checked by the gate) | `duplicate-node-id` | on, in the gate |
 | A signed manifest comes with the contribution | `manifest-missing` | off (`member_keys` turns on all four manifest checks) |
 | The sender has a key in the roster | `manifest-signer-unknown` | off |
 | The signature verifies with the sender's key (not edited, not signed by someone else) | `manifest-signature-invalid` | off |
@@ -56,6 +57,7 @@ the first failure, so one report lists every problem.
 | Every expected tensor is present | `missing-parameter` | on |
 | No tensors the base does not have | `unexpected-parameter` | on |
 | Every value is a `torch.Tensor` | `not-a-tensor` | on |
+| Every tensor is dense and holds data (not sparse, nested, MKL-DNN, meta, or quantized) | `unsupported-tensor` | on |
 | Shapes match the base | `shape-mismatch` | on |
 | Tensor is on the same device as the base | `device-mismatch` | on |
 | Dtypes match the base (exact, or any float for a float base) | `dtype-mismatch` | on, `exact` |
@@ -82,8 +84,9 @@ so merging them corrupts the round without tripping any of the checks above.
 
 `fingerprint_state` computes a deterministic SHA-256 digest of a model state
 (every tensor's name, dtype, shape, and raw bytes, in sorted name order). It is
-independent of dict order, device, and memory layout, and it covers integer
-buffers, bfloat16, scalars, and non-finite values.
+independent of dict order, device, and memory layout (a conjugate view is
+hashed by its values), and it covers integer buffers, bfloat16, scalars, and
+non-finite values.
 
 - The coordinator's round summary records the fingerprint of the base it
   published (`GateRoundSummary.base_fingerprint`).
@@ -274,6 +277,12 @@ smallest number of nodes you are willing to let move the shared base; when
 fewer survive, the round leaves the base untouched and the summary records
 `quorum_met=False`.
 
+Each `node_id` may send one contribution per round. When several arrive under
+the same id, none of them is admitted or counted toward the quorum, because the
+gate cannot tell which one the node meant. The summary keeps one report for
+that id, for its first contribution, led by a `duplicate-node-id` finding with
+the number of copies.
+
 Only the latest summary is kept in memory. Pass `summary_path` and the gate
 appends every round's summary to that file as one line of JSON (JSON Lines), so
 the full record lives on disk however long the run is, and
@@ -291,6 +300,12 @@ If the validator is promoted, the same logic is a few lines inside
 - A well-formed contribution from a real node cycle is accepted with full statistics.
 - Missing, unexpected, wrongly shaped, wrongly typed, non-tensor, NaN, and infinite
   contributions are each rejected with the right finding and evidence.
+- Sparse, nested, MKL-DNN, meta, and quantized tensors are rejected as
+  `unsupported-tensor` instead of raising, in a contribution, under a valid
+  signature, and in the gate, where the other nodes still merge. A shared base
+  made of them is refused when the validator is built. A float8 contribution
+  is measured against a float32 base, and a complex conjugate view under a
+  valid signature is rejected without raising.
 - The dtype policy distinguishes `exact` from `float-compatible`, integer
   buffers must always match exactly, and a float32 value that would overflow a
   float16 base is rejected under the relaxed policy.
@@ -301,14 +316,17 @@ If the validator is promoted, the same logic is a few lines inside
 - Huge finite updates measure correctly; an update that overflows float64 is a
   finding, and the report still serializes to strict JSON (no NaN or Infinity).
 - Per-layer and global magnitude limits reject oversized updates and pass
-  ordinary ones.
+  ordinary ones. Group rules for the relative limit match exact names before
+  patterns, apply the first matching pattern, fall back to the single value,
+  and record the matched pattern in the finding; malformed rules are refused.
 - Validation never mutates the reference state or the contribution, and the
   validator's reference is a private copy.
 - Reports are deterministic.
 - In the gated coordinator, a corrupted node is rejected, the shared base stays
   finite, validation rejections are recorded separately from policy rejections,
   the quorum blocks a lone survivor, and when every node is rejected the shared
-  base does not change.
+  base does not change. Several contributions under one `node_id` are all
+  rejected and never count twice toward the quorum.
 - With well-formed contributions the gated coordinator matches the plain one exactly.
 - The gate keeps only the latest summary in memory, appends every round to the
   summary file as strict JSON that reads back in order, and when that write
@@ -341,8 +359,9 @@ If the validator is promoted, the same logic is a few lines inside
   in another language would have to reproduce them exactly; a standard
   canonical form belongs with the message protocol (#282).
 - No adversarial detection. Magnitude limits catch gross faults, not crafted updates.
-- Limits are global to a round. Per-tensor-group limits (for example embeddings
-  versus attention) would be a natural next step once there is data to set them.
+- Only `max_layer_relative_update` can be set per group of tensors.
+  `max_layer_update_norm` and `max_abs_delta` still apply one value to every
+  tensor.
 - Integer and boolean tensors (for example batch-norm counters) get the same
   coverage, shape, dtype, and magnitude treatment as floats; their statistics
   are computed after casting to float64.
