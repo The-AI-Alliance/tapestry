@@ -1,4 +1,7 @@
-# console-colors.sh
+
+#---------------------------------------------------------------------------
+# Color coding utilities for CLI use.
+#---------------------------------------------------------------------------
 
 # Color definitions for highlighting console output.
 # These definitions work on MacOS and Linux, zsh and bourne/dash shells.

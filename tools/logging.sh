@@ -1,6 +1,6 @@
 
 #---------------------------------------------------------------------------
-# "Common" utilities shared by the scripts here.
+# "Logging" utilities shared by other scripts.
 #---------------------------------------------------------------------------
 
 DIR=$(dirname $0)
