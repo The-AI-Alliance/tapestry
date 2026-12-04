@@ -88,7 +88,7 @@ then
 	do
 		error --no-exit "$err"
 	done
-	show_help=--show-help
+	show_help=--help
 	$CHECK && show_help=
 	error $show_help
 elif $CHECK
@@ -154,22 +154,24 @@ $NOOP git push --tags
 info "Now opening the actions page. Please confirm that any actions invoked complete successfully."
 tip  "If 'open https://github.com/The-AI-Alliance/tapestry/actions' doesn't work on your system,"
 tip  "try using ⌘-click or ^-click on the URL or copy and paste it into a browser window."
-info "Hit ENTER to continue..."
+info -n "Hit ENTER to continue..."
 read discard
-echo
+info ""
 
 $NOOP open https://github.com/The-AI-Alliance/tapestry/actions
 
-echo
-read -q "REPLY?Did all actions complete successfully? [y/n] "
-if [[ $REPLY != 'y' ]]
-then
-	echo
-	error "Look at the action details and fix any problems found, then run $SCRIPT again."
-	exit 1
-fi
+info ""
+info -n "Did ALL of the GitHub repo actions SUCCEED? [Y/n] "
+read REPLY
+case $REPLY in
+	n*|N*)
+		error "Look at the action details and fix any problems found, then run $SCRIPT again."
+		;;
+	*)
+		;;
+esac
 
-echo
+info ""
 info "Use the GitHub CLI tool 'gh' to create a release."
 
 command -v gh > /dev/null
@@ -193,15 +195,15 @@ then
 	info "This appears to be a patch release $release_tag. Computing release notes starting from $first_release_tag"
 	notes_flag="--notes-start-tag $first_release_tag"
 fi
-info "Create the release:"
-echo
+info ""
 info "gh release create $release_tag --target $release_branch --verify-tag $notes_flag"
 [[ -z $NOOP ]] && gh release create $release_tag --target $release_branch --verify-tag $notes_flag
 
-echo
-info "Done! Please review the release. Opening https://github.com/The-AI-Alliance/tapestry/releases/tag/$release_tag ..."
-info "Hit ENTER to continue..."
+info ""
+info "Done! Please review the release. Opening https://github.com/The-AI-Alliance/tapestry/releases/tag/$release_tag"
+info -n "Hit ENTER to continue..."
 read discard
+info ""
 $NOOP open https://github.com/The-AI-Alliance/tapestry/releases/tag/$release_tag
-echo
+info ""
 info "Finished!"

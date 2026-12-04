@@ -62,7 +62,7 @@ do
 			VERBOSE=info
 			;;
 		-*)
-			error --show-help "Unrecognized option: $1"
+			error --help "Unrecognized option: ${CODE}$1${_END}"
 			;;
 		*)
 			paths+=("$1")
@@ -77,15 +77,14 @@ eg=$(which egrep)
 # Use a somewhat complicated script to find the URLs starting
 # with http, print only the matches and then filter out the 
 # URLs that contain "target". It won't work perfectly, but ...
-[[ -n "$VERBOSE" ]] && info "Checking markdown files:"
+[[ -n "$VERBOSE" ]] && info "Checking ${CODE}Markdown${_END} files:"
 for path in "${paths[@]}"
 do
-	[[ -d "$path" ]] || error "\"$path\" doesn't exist! Exiting..."
+	[[ -d "$path" ]] || error "Path ${CODE}$path${_END} doesn't exist! Exiting..."
 
 	if [[ -n "$VERBOSE" ]]
 	then
-		dir=$([[ -d "$path" ]] && info "(directory)")
-		info "$path $dir"
+		info "directory: ${CODE}$path${_END} ..."
 	fi
 	$NOOP $eg -nHoR '\(https?[^)]+\)(\S*)' \
 		--include '*.markdown' --include '*.md' \
@@ -104,13 +103,12 @@ do
 		$path | $eg -v 'target=' | $eg -v '\.(jpg|jpeg|png|svg|mp3|mp4)'
 done
 
-[[ -n "$VERBOSE" ]] && info "Checking HTML files:"
+[[ -n "$VERBOSE" ]] && info "Checking ${CODE}HTML${_END} files:"
 for path in "${paths[@]}"
 do
 	if [[ -n "$VERBOSE" ]]
 	then
-		dir=$([[ -d "$path" ]] && info "(directory)")
-		info "$path $dir"
+		info "directory: ${CODE}$path${_END} ..."
 	fi
 	$NOOP $eg -nHoR '<a\s*href="https?[^>]+>' \
 		--include '*.html' \
