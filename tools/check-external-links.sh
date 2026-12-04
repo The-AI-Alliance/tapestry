@@ -56,7 +56,7 @@ do
 			exit 0
 			;;
 		-n|--n*)
-			NOOP=info
+			NOOP=code
 			;;
 		-v|--v*)
 			VERBOSE=info

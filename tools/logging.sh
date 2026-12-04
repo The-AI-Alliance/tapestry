@@ -24,6 +24,8 @@ source $DIR/console-colors.sh
 #                 (like a "here" document) and print them.
 #   -n            Pass the -n argument to "echo" so it doesn't print a newline.
 #                 This is IGNORED for any lines read from stdin for the "--" option.
+#   --start S     For each line, print "S" at the beginning, e.g., a color formatting value.
+#   --end E       For each line, print "E" at the end, e.g., a color formatting value.
 #   arguments     Zero or more strings to print on a single line. If none are
 #                 provided, nothing is printed. If "--" is also not used,
 #                 the function prints nothing, unless --help is used.
@@ -36,6 +38,8 @@ print_content() {
 	EXIT=false
 	SHOW_HELP=false
 	READ_STDIN=false
+	START=
+	END=
 	let EXIT_CODE=0
 	strings=()
 	no_new_line=
@@ -49,6 +53,14 @@ print_content() {
 			;;
 		--no-exit)
 			EXIT=false
+			;;
+		--start)
+			shift
+			START=$1
+			;;
+		--end)
+			shift
+			END=$1
 			;;
 		--help)
 			SHOW_HELP=true
@@ -66,10 +78,10 @@ print_content() {
 		shift
 	done
 
-	[[ ${#strings[@]} -gt 0 ]] && echo $no_new_line "$LABEL ${strings[@]}"
+	[[ ${#strings[@]} -gt 0 ]] && echo $no_new_line "$LABEL ${START}${strings[@]}${END}"
 	$READ_STDIN && while read line
 	do
-		echo "$LABEL $line"
+		echo "$LABEL ${START}$line${END}"
 	done
 	if $SHOW_HELP
 	then
@@ -106,6 +118,11 @@ note() {
 
 tip() {
 	print_content "$TIP_LABEL"  "$@"
+}
+
+# Specifically for printing a line of code with highlighting.
+code() {
+	print_content "$CODE_LABEL" --start "${CODE}" --end "${_END}" "$@"
 }
 
 if [[ -n $TEST_LOGGING ]]
@@ -166,5 +183,14 @@ EOF
 		1. The first line.
 		2. The second line.
 		3. The third line.
+EOF
+
+	code "A single line of code"
+	code  A single line of code
+	code  # no output!
+
+	cat <<EOF | code "A multi-line code block with a title" --
+		ls -al foobar
+		git status
 EOF
 fi

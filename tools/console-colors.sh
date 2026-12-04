@@ -44,6 +44,9 @@ else
 	_END=$(tput sgr0; tput rmso)
 fi
 
+# For "special" strings in output:
+CODE=${DARK_GREEN}
+
 # Note the definitions with labels, like "ERROR:" have a trailing white space 
 # which both separate the label from the messages when used and also have the labels
 # line up equally! Use "make show-colors" to see this.
@@ -66,11 +69,9 @@ ERROR_LABEL="${RED}${BOLD}ERROR:${_END_BOLD}   ${_END}"
 WARN_LABEL="${ORANGE}${BOLD}WARNING:${_END_BOLD} ${_END}"
 WARNING_LABEL="${ORANGE}${BOLD}WARNING:${_END_BOLD} ${_END}"
 NOTE_LABEL="${GREEN}${BOLD}NOTE:${_END_BOLD}    ${_END}"
+CODE_LABEL="${GREEN}${BOLD}CODE:${_END_BOLD}    ${_END}"
 INFO_LABEL="${DARK_GREEN}${BOLD}INFO:${_END_BOLD}    ${_END}"
 TIP_LABEL="${PINK}${BOLD}TIP:${_END_BOLD}     ${_END}"
-
-# For "special" strings in output:
-CODE=${DARK_GREEN}
 
 # Use this function to see the colors defined above.
 show_colors() {
