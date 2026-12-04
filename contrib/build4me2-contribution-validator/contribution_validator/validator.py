@@ -28,7 +28,7 @@ from .findings import (
     TensorUpdateStats,
     ValidationFinding,
 )
-from .fingerprint import declared_base_fingerprint, fingerprint_state
+from .fingerprint import declared_base_fingerprint, fingerprint_state, unsupported_tensor_kind
 from .limits import DtypePolicy, FingerprintPolicy, ValidationLimits
 from .manifest import member_key_roster, verify_manifest
 
@@ -98,6 +98,9 @@ class ContributionValidator:
         for name, tensor in reference_state.items():
             if not isinstance(tensor, torch.Tensor):
                 raise TypeError(f"reference tensor {name!r} is not a torch.Tensor")
+            kind = unsupported_tensor_kind(tensor)
+            if kind is not None:
+                raise ValueError(f"reference tensor {name!r} is a {kind} tensor; the validator needs dense tensors")
             snapshot = tensor.detach().clone()
             finite = torch.isfinite(snapshot)
             work = snapshot.to(dtype=_work_dtype(snapshot))
@@ -257,6 +260,16 @@ class ContributionValidator:
             )
             return [finding], None
 
+        kind = unsupported_tensor_kind(value)
+        if kind is not None:
+            finding = ValidationFinding(
+                code=FindingCode.UNSUPPORTED_TENSOR,
+                message=f"parameter {name!r} is a {kind} tensor, which the validator cannot inspect",
+                tensor_name=name,
+                details={"kind": kind},
+            )
+            return [finding], None
+
         tensor = value.detach()
         if tuple(tensor.shape) != tuple(base.shape):
             finding = ValidationFinding(
@@ -353,11 +366,14 @@ class ContributionValidator:
         base is legitimate. Statistics cover elements where both the base and
         the contribution are finite.
         """
+        # Compared in the wide work dtype: PyTorch cannot compare some dtype
+        # pairs directly (float8 with float32 raises), and widening preserves
+        # every non-finite value this comparison is about.
+        work = tensor.to(dtype=ref.work.dtype)
         finite = torch.isfinite(tensor)
-        offending = ~finite & ~(tensor == ref.tensor)
+        offending = ~finite & ~(work == ref.work)
         comparable = finite & ref.finite
 
-        work = tensor.to(dtype=ref.work.dtype)
         delta = torch.where(comparable, work - ref.work, torch.zeros_like(ref.work))
         delta_l2 = _safe_norm(delta)
         max_abs_delta = float(delta.abs().max().item()) if delta.numel() else 0.0

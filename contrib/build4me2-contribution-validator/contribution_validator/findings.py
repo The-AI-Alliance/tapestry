@@ -27,6 +27,7 @@ class ValidationFinding:
 class FindingCode:  # pylint: disable=too-few-public-methods
     """Stable identifiers for the checks the validator performs."""
 
+    DUPLICATE_NODE_ID = "duplicate-node-id"
     BASE_FINGERPRINT_MISSING = "base-fingerprint-missing"
     BASE_FINGERPRINT_MISMATCH = "base-fingerprint-mismatch"
     MANIFEST_MISSING = "manifest-missing"
@@ -36,6 +37,7 @@ class FindingCode:  # pylint: disable=too-few-public-methods
     MISSING_PARAMETER = "missing-parameter"
     UNEXPECTED_PARAMETER = "unexpected-parameter"
     NOT_A_TENSOR = "not-a-tensor"
+    UNSUPPORTED_TENSOR = "unsupported-tensor"
     SHAPE_MISMATCH = "shape-mismatch"
     DEVICE_MISMATCH = "device-mismatch"
     DTYPE_MISMATCH = "dtype-mismatch"
