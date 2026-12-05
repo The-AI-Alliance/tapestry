@@ -1,6 +1,6 @@
 """Tests for the contribution validator and its coordinator wiring."""
 
-# pylint: disable=wrong-import-position,wrong-import-order
+# pylint: disable=wrong-import-position,wrong-import-order,too-many-lines
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 import torch
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
@@ -21,6 +22,7 @@ from contribution_validator import (
     ContributionValidator,
     DtypePolicy,
     FindingCode,
+    SigningNode,
     ValidatingConsortiumCoordinator,
     ValidationLimits,
     read_round_summaries,
@@ -36,6 +38,7 @@ from contribution_validator.faults import (
     reshape_parameter,
     scale_parameters,
 )
+from contribution_validator.gate import cap_floor
 from contribution_validator.testing import base_state as _base_state
 from contribution_validator.testing import last_summary as _summary
 from contribution_validator.testing import tiny_model as _model
@@ -60,6 +63,41 @@ def _node(node_id: str = "node-a", offset: int = 0) -> SovereignTrainingNode:
         quality_score=0.9,
         local_epochs=1,
         lr=0.01,
+    )
+
+
+def _faulty_node(node_id: str, offset: int) -> FaultInjectingNode:
+    return FaultInjectingNode(
+        node_id=node_id,
+        jurisdiction=node_id.title(),
+        model=_model(),
+        sovereign_corpus=_corpus(offset),
+        quality_score=0.9,
+        local_epochs=1,
+        lr=0.01,
+        fault=inject_nan,
+    )
+
+
+def _key(seed: int) -> Ed25519PrivateKey:
+    """A deterministic signing key, so failures reproduce."""
+    return Ed25519PrivateKey.from_private_bytes(bytes([seed]) * 32)
+
+
+def _roster(*node_ids: str) -> dict[str, Ed25519PrivateKey]:
+    return {node_id: _key(index) for index, node_id in enumerate(node_ids, start=1)}
+
+
+def _signing_node(node_id: str, offset: int, key: Ed25519PrivateKey) -> SigningNode:
+    return SigningNode(
+        node_id=node_id,
+        jurisdiction=node_id.title(),
+        model=_model(),
+        sovereign_corpus=_corpus(offset),
+        quality_score=0.9,
+        local_epochs=1,
+        lr=0.01,
+        private_key=key,
     )
 
 
@@ -985,3 +1023,146 @@ def test_gate_write_failure_stops_the_round_before_the_merge(tmp_path: Path) -> 
     _assert_same(base_before, coordinator.shared_base_state)
     # The decision is still in memory, so the caller can write it once storage is fixed.
     assert _summary(coordinator).admitted_nodes == ["a"]
+
+
+def test_gate_quorum_counts_nodes_that_get_weight() -> None:
+    """A round that meets the quorum at validation but not after the quality floor is skipped."""
+    torch.manual_seed(20)
+    policy = ContributionPolicy(quality_floor=0.5, max_node_weight=0.34)
+    coordinator = ValidatingConsortiumCoordinator(_model(), contribution_policy=policy, min_admitted_nodes=3)
+    before = coordinator.shared_base_state
+    weak_a = _node("weak-a", 20)
+    weak_a.quality_score = 0.1
+    weak_b = _node("weak-b", 30)
+    weak_b.quality_score = 0.1
+
+    result = coordinator.run_round(
+        [
+            _node("ok-a", 0),
+            _node("ok-b", 10),
+            weak_a,
+            weak_b,
+            _faulty_node("bad-a", 40),
+            _faulty_node("bad-b", 50),
+        ]
+    )
+
+    summary = _summary(coordinator)
+    assert summary.admitted_nodes == ["ok-a", "ok-b", "weak-a", "weak-b"]
+    assert summary.weighted_nodes == ["ok-a", "ok-b"]
+    assert summary.effective_quorum == 3
+    assert not summary.quorum_met
+    assert not result.accepted_nodes
+    assert not result.contribution_weights
+    _assert_same(before, coordinator.shared_base_state)
+
+
+def test_gate_quorum_includes_cap_floor() -> None:
+    """A 50% share of four members cannot satisfy a 34% cap, so the cap sets the quorum."""
+    torch.manual_seed(21)
+    keys = _roster("a", "b", "c", "d")
+    roster = {node_id: key.public_key() for node_id, key in keys.items()}
+    coordinator = ValidatingConsortiumCoordinator(
+        _model(),
+        contribution_policy=ContributionPolicy(max_node_weight=0.34),
+        member_keys=roster,
+        min_admitted_fraction=0.5,
+    )
+
+    result = coordinator.run_round([_signing_node("a", 0, keys["a"]), _signing_node("b", 10, keys["b"])])
+
+    summary = _summary(coordinator)
+    assert summary.effective_quorum == 3
+    assert not summary.quorum_met
+    assert summary.members == ["a", "b", "c", "d"]
+    assert {term.name: (term.required, term.met) for term in summary.quorum_terms} == {
+        "min_admitted_nodes": (1, True),
+        "min_admitted_fraction": (2, True),
+        "max_node_weight": (3, False),
+    }
+    assert not result.accepted_nodes
+
+    equal = ValidatingConsortiumCoordinator(
+        _model(),
+        contribution_policy=ContributionPolicy(max_node_weight=0.34, weighting="equal"),
+        member_keys=roster,
+        min_admitted_fraction=0.5,
+    )
+    equal_result = equal.run_round([_signing_node("a", 0, keys["a"]), _signing_node("b", 10, keys["b"])])
+
+    assert not _summary(equal).quorum_met
+    assert not equal_result.accepted_nodes
+
+
+@pytest.mark.parametrize(
+    ("max_node_weight", "expected"),
+    [(1.0, 1), (0.5, 2), (0.34, 3), (0.3, 4), (1 / 49, 49)],
+)
+def test_cap_floor_is_float_safe(max_node_weight: float, expected: int) -> None:
+    """The cap floor steps down past a reciprocal that floating point rounds up."""
+    assert cap_floor(max_node_weight) == expected
+
+
+def test_gate_rejects_invalid_quorum_configuration() -> None:
+    """The fraction and the roster are validated when the coordinator is built."""
+    keys = _roster("a", "b")
+    roster = {node_id: key.public_key() for node_id, key in keys.items()}
+    policy = ContributionPolicy(max_node_weight=0.34)
+
+    with pytest.raises(ValueError):
+        ValidatingConsortiumCoordinator(_model(), contribution_policy=policy, min_admitted_fraction=0.5)
+    with pytest.raises(ValueError):
+        ValidatingConsortiumCoordinator(_model(), member_keys=roster, min_admitted_fraction=0.0)
+    with pytest.raises(ValueError):
+        ValidatingConsortiumCoordinator(_model(), member_keys=roster, min_admitted_fraction=1.1)
+    with pytest.raises(ValueError):
+        ValidatingConsortiumCoordinator(_model(), contribution_policy=policy, member_keys=roster)
+
+
+def test_gate_summary_records_quorum_provenance() -> None:
+    """Each round records the membership, the weighted nodes, the terms, and the policy settings."""
+    torch.manual_seed(23)
+    keys = _roster("a", "b", "c")
+    roster = {node_id: key.public_key() for node_id, key in keys.items()}
+    coordinator = ValidatingConsortiumCoordinator(
+        _model(),
+        contribution_policy=ContributionPolicy(quality_floor=0.5, max_node_weight=0.34),
+        member_keys=roster,
+    )
+
+    coordinator.run_round([_signing_node("a", 0, keys["a"]), _signing_node("b", 10, keys["b"])])
+
+    summary = _summary(coordinator)
+    assert summary.members == ["a", "b", "c"]
+    assert summary.weighted_nodes == ["a", "b"]
+    assert summary.effective_quorum == 3
+    assert not summary.quorum_met
+
+    record = summary.to_dict()
+    assert record["members"] == ["a", "b", "c"]
+    assert record["weighted_nodes"] == ["a", "b"]
+    assert record["effective_quorum"] == 3
+    assert record["min_admitted_fraction"] is None
+    assert record["contribution_policy"] == {
+        "weighting": "quality",
+        "quality_floor": 0.5,
+        "max_node_weight": 0.34,
+    }
+    assert [term["name"] for term in record["quorum_terms"]] == ["min_admitted_nodes", "max_node_weight"]
+    assert json.loads(json.dumps(record, allow_nan=False))["effective_quorum"] == 3
+
+
+def test_gate_cap_floor_applies_without_roster_or_fraction() -> None:
+    """A configured cap adds an implicit quorum even for a count-only caller."""
+    torch.manual_seed(24)
+    coordinator = ValidatingConsortiumCoordinator(_model(), contribution_policy=ContributionPolicy(max_node_weight=0.6))
+    before = coordinator.shared_base_state
+
+    result = coordinator.run_round([_node("survivor", 0), _faulty_node("bad-a", 10), _faulty_node("bad-b", 20)])
+
+    summary = _summary(coordinator)
+    assert summary.members is None
+    assert summary.effective_quorum == 2
+    assert not summary.quorum_met
+    assert not result.accepted_nodes
+    _assert_same(before, coordinator.shared_base_state)
