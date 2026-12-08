@@ -13,7 +13,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "hypothesis>=6.170.23",
+    "hypothesis>=6.170.28",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pylint>=4.1.4",
