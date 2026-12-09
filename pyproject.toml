@@ -8,18 +8,18 @@ dependencies = [
     "torch>=2.15.0",
     "numpy>=2.5.5",
     "pathspec>=1.1.1",
-    "cryptography>=50.0.2",
+    "cryptography>=51.0.1",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "hypothesis>=6.170.23",
+    "hypothesis>=6.170.28",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
-    "pylint>=4.1.4",
+    "pylint>=4.1.5",
     "black>=26.10.1",
     "ruff>=0.17.6",
-    "ty>=0.0.112",
+    "ty>=1.2.0",
 ]
 
 [build-system]
