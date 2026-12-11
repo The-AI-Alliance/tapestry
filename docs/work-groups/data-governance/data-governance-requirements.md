@@ -8,7 +8,7 @@
 | Last Update | December 11, 2026           |
 | Versions    | V0.2.0 - December 11, 2026  |
 
-This document describes the data governance requirements for datasets used in Tapestry training, tuning, alignment, and evaluation work. It is designed to clarify any questions about proper handling of any datasets used by Tapestry, when those data sets may not be completely open, i.e., they have constraints on permissible use.
+This document describes the data governance requirements for datasets used in Tapestry training, post-training, alignment, and evaluation work. It is designed to clarify any questions about proper handling of any datasets used by Tapestry, when those data sets may not be completely open, i.e., they have constraints on permissible use.
 
 The core requirement is simple: Tapestry needs to know what data has been used for any purpose and how, where it can and cannot reside, what processing has been performed with it, what information has been extracted from it, and what evidence can be shared about its provenance and governance, without violating participant constraints.
 
