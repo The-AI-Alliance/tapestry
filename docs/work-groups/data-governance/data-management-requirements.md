@@ -5,15 +5,15 @@
 | Status      | Draft                       |
 | Confidence  | Medium (3/5)                |
 | Created     | June 27, 2026               |
-| Last Update | September 14, 2026          |
-| Versions    | V0.1.1 - September 14, 2026 |
+| Last Update | December 11, 2026           |
+| Versions    | V0.2.0 - December 11, 2026  |
 
 > [!NOTE]
 > The requirements in this document are _derived_ in part from the [Data Governance Requirements](data-governance-requirements.md), because they bridge those high-level requirements to the architecture, design, and implementation details needed to meet them. (This document also covers other data-related requirements.) Some terms are defined in that document.
 >
 > Because architecture through implementation requirements are covered here, these requirements overlap with the concerns of the [Infrastructure & Operations](../infrastructure-operations/) work group. We may choose to move these requirements under that group, but for now, it is more convenient to work with them in tandem with the governance requirements.
 
-This document supports issue [#232](https://github.com/The-AI-Alliance/tapestry/issues/232) by contributing to the second iteration ("V0.2") of the data management requirements for datasets used in Tapestry training, tuning, alignment, and evaluation work. It defines the minimum interfaces and enforcement points an implementation must provide without selecting a storage, catalog, or policy product.
+The data management requirements cover what needs to be implemented for datasets used in Tapestry training, post-training, alignment, and evaluation work. It defines the minimum interfaces and enforcement points an implementation must provide without selecting a storage, catalog, or policy product.
 
 ## Scope of This Document
 

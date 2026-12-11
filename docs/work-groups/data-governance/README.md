@@ -40,6 +40,8 @@ This work group traces to [Phase 2 pain points](../../architecture/2-pain-points
 ### Other Documents Here
 
 * [AI Shared Responsibility Considerations](ai-shared-responsibility-considerations.md) contains notes on how a _responsibility model_ maps to various aspects of data management. It is proposed to incorporate those concepts into the governance requirements.
+* [DocLang Evaluation](doclang-evaluation.md) considers whether or not Tapestry should use [DocLang](https://doclang.ai/) for parsing PDFs and other file formats.
+* [Open Data Spaces Assessment](open-data-spaces-assessment.md) considers whether or not Tapestry should use [ODS](https://www.ipa.go.jp/en/digital/opendataspaces/) as our data architecture and management framework.
 
 ## Interfaces
 
