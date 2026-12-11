@@ -5,12 +5,12 @@
 | Status      | Draft                       |
 | Confidence  | Medium (3/5)                |
 | Created     | June 27, 2026               |
-| Last Update | September 14, 2026          |
-| Versions    | V0.1.1 - September 14, 2026 |
+| Last Update | December 11, 2026           |
+| Versions    | V0.2.0 - December 11, 2026  |
 
-This document supports issue [#231](https://github.com/The-AI-Alliance/tapestry/issues/231) by contributing to the second iteration ("V0.2") of the data governance requirements for datasets used in Tapestry training, tuning, alignment, and evaluation work. It provides further clarification on the Tapestry requirements to enable the use of datasets with various constraints on permissible use.
+This document describes the data governance requirements for datasets used in Tapestry training, tuning, alignment, and evaluation work. It is designed to clarify any questions about proper handling of any datasets used by Tapestry, when those data sets may not be completely open, i.e., they have constraints on permissible use.
 
-The core requirement is simple: Tapestry needs to know what data exists, who can use it, where it may reside, what processing has happened to it, and what evidence can be shared without violating participant sovereignty.
+The core requirement is simple: Tapestry needs to know what data has been used for any purpose and how, where it can and cannot reside, what processing has been performed with it, what information has been extracted from it, and what evidence can be shared about its provenance and governance, without violating participant constraints.
 
 From these governance requirements, [Data Management Requirements](data-management-requirements.md) are being derived that guide architecture, design, and implementation choices.
 
@@ -40,12 +40,12 @@ See [Data Management Requirements](data-management-requirements.md) for these to
 
 The infrastructure should support four broad participation modes:
 
-| Mode | Raw data movement | Metadata visibility | Typical use |
-| :--- | :---------------- | :------------------ | :---------- |
-| **Open** | Raw data may be mirrored or redistributed under its license. | Public metadata is acceptable. | Public corpora, open benchmarks, reference datasets. |
-| **Restricted** | Raw data may be used only under specified terms. | Public summary plus consortium-private details. | Licensed, consent-bound, or attribution-sensitive corpora. |
-| **Local-only** | Raw data must remain inside a participant boundary. | Manifests, hashes, quality summaries, and attestations may be shared. | Sovereign, institutional, or industrial data. |
-| **Participant-private** | Both raw data and most metadata stay private to the participant. | Only claims, approvals, or aggregate evidence may be shared. | Highly sensitive data or internal evaluation sets. |
+| Mode | Raw Data Movement | Metadata Visibility | Typical Origin | Typical Allowed Uses |
+| :--- | :---------------- | :------------------ | :------------- | :------------------- |
+| **Open** | Raw data may be mirrored or redistributed under its license. | Public metadata is acceptable. | Public corpora, open benchmarks, reference datasets. | All uses are permissible. |
+| **Restricted** | Raw data may be used only under specified terms. | Public summary plus consortium-private details. | Licensed, consent-bound, or attribution-sensitive corpora. | Uses that improve model or application performance in corresponding areas, but _provably_ without revealing details. |
+| **Local-only** | Raw data must remain inside a participant boundary. | Manifests, hashes, quality summaries, and attestations may be shared. | Sovereign, institutional, or industrial data. | Uses that improve model or application performance in corresponding areas, but _provably_ without revealing details. |
+| **Participant-private** | Both raw data and most metadata stay private to the participant. | Only claims, approvals, or aggregate evidence may be shared. | Highly sensitive data or internal evaluation sets. | Post training of models or agents to create new private models or agents. |
 
 These modes should be enforceable through both policy and workflow design. For example, the setup process for a training job should explicitly control which datasets are to be used, based for example on restriction criteria, target use cases (e.g., for domain-specific, tuned models), etc. This governance should be transparent to the training process itself, except for general requirements to track data usage, etc.
 
