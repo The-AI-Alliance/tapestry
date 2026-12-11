@@ -1,14 +1,12 @@
 # DocLang Evaluation
 
-| Field       | Value           |
-| :---------- | :-------------- |
-| Status      | Preliminary     |
-| Confidence  | Medium (3/5)    |
-| Created     | June 27, 2026   |
-| Last Update | July 31, 2026   |
-
-> [!NOTE]
-> This note supports the [Data Management Requirements](data-management-requirements.md) and [issue #67](https://github.com/The-AI-Alliance/tapestry/issues/67).
+| Field       | Value                       |
+| :---------- | :-------------------------- |
+| Status      | Preliminary                 |
+| Confidence  | Medium (3/5)                |
+| Created     | June 27, 2026               |
+| Last Update | December 11, 2026           |
+| Versions    | V0.2.0 - December 11, 2026  |
 
 [DocLang](https://doclang.ai/) is an open document format specification. [Issue #67](https://github.com/The-AI-Alliance/tapestry/issues/67) asks if we should use it as the preferred document format standard for Tapestry data preparation, storage, and workflows.
 
