@@ -1,6 +1,6 @@
 # TAPESTRY Vision
 
-A tapestry is made of many distinct threads — each sovereign, each with its own color and origin — woven together into something stronger and more complete than any single thread could be alone. That is the project.
+> A tapestry is made of many distinct threads — each sovereign, each with its own color and origin — woven together into something stronger and more complete than any single thread could be alone. That is the project.
 
 ---
 
@@ -33,7 +33,7 @@ Sovereignty is not a trade-off against performance — it is the source of it.
 Three structural advantages sovereign nodes<sup>[1](#footnote-1)</sup> have that no centralized model can replicate:
 
 | Advantage | Why centralized models can't replicate |
-|---|---|
+| :--- | :--- |
 | **Public-sector data access** | Healthcare, education, and governance datasets are legally restricted to national jurisdictions. |
 | **Cultural alignment depth** | Community-participatory constitutional AI captures cultural variation that one-size-fits-all training cannot. |
 | **Domain specialization** | Organizations won't share proprietary data with centralized providers; on-premise specialization is inaccessible to cloud models. |
@@ -57,7 +57,7 @@ Initial performance targets:
 *For governments and public-sector institutions.*
 
 | Guarantee | Specification |
-|---|---|
+| :--- | :--- |
 | Data residency | All data processed within the nation's physical jurisdiction; hardware-level enforcement |
 | Exit capability | Complete model + data export in <72 hours, executable without any external coordination |
 | Island mode | Node operates fully independently with zero external network dependencies |
@@ -68,7 +68,7 @@ Initial performance targets:
 *For communities, indigenous groups, and language communities.*
 
 | Guarantee | Specification |
-|---|---|
+| :--- | :--- |
 | Community-owned constitutional AI | All values, constraints, and behavioral rules configured by the community; nothing imposed by the global layer |
 | Sacred knowledge protection | Protected knowledge domains enforced at the infrastructure level, not by policy alone |
 | Community Review Board | Binding authority to configure, audit, and pause the constitutional AI layer |
@@ -79,7 +79,7 @@ Initial performance targets:
 *For enterprises, hospitals, schools, and cooperatives.*
 
 | Guarantee | Specification |
-|---|---|
+| :--- | :--- |
 | On-premise deployment | No runtime dependency on external cloud services or the federated network |
 | Proprietary data protection | Fine-tuning on proprietary data with cryptographic proof it never leaves the enterprise boundary |
 | Variant generation time | Domain-specific sovereign variant generated in <72 hours on enterprise-grade hardware |
@@ -103,6 +103,9 @@ Users can start at TAPESTRY-GLOBAL (no sovereignty overhead) and migrate upward 
 
 ## The 70/30 Architecture Principle
 
+> [!NOTE]
+> The numbers "70" and "30" are _working numbers_. The actual distribution may be significantly different.
+
 The architecture maintains a strict separation:
 
 **Universal infrastructure (70%)** — Identical across all nations. Federated training protocol, privacy-preserving aggregation, Byzantine fault tolerance, audit logging, exit procedures, sovereignty verification. No hard-coded cultural assumptions.
@@ -115,18 +118,18 @@ This separation is non-negotiable. Any design that bleeds national assumptions i
 
 ## What Tapestry Is Not
 
-- Not competing with GPT-4 (or equivalent) on general-purpose English academic benchmarks.
-- Not a single centralized AI product. Tapestry will never be a monolithic vendor offering.
-- Not targeting consumer chat applications. The focus is high-stakes domain applications.
-- Not claiming AGI or superintelligence.
-- Not dictating AI governance to non-sovereign entities.
+- Competing with GPT-4 (or equivalent) on general-purpose English academic benchmarks.
+- A single centralized AI product. Tapestry will never be a monolithic vendor offering.
+- Targeting consumer chat applications. The focus is high-stakes domain applications.
+- Claiming AGI or superintelligence.
+- Dictating AI governance to non-sovereign entities.
 
 ---
 
 ## Success Metrics
 
-| Metric | Month 6 | Month 18 | Month 36 |
-|---|---|---|---|
+| Metric | Phase 1 | Phase 2 | Phase 3 |
+| :--- | :--- | :--- | :--- |
 | Sovereign nodes operational | 2 | 7+ (all G7, plus...) | 50+ |
 | TAPESTRY-GLOBAL downloads | First release | 500K | 5M+ |
 | Community derivative models | — | 100+ | 10,000+ |
@@ -139,15 +142,15 @@ This separation is non-negotiable. Any design that bleeds national assumptions i
 
 ## Work Group Map
 
-| What it owns | Work group |
-|---|---|
-| Sovereign data sourcing, licensing, residency, provenance | [Data Governance](../work-groups/data-governance/) |
-| Adopted-base strategy, consortium training loop, aggregation | [Base Model Training](../work-groups/base-model-training/) |
-| Participant-owned alignment, post-training, sovereign-layer portability | [Sovereign Alignment](../work-groups/sovereign-alignment/) |
-| Benchmarks, cultural-alignment metrics, certification, release gates | [Evaluation & Certification](../work-groups/evaluation-certification/) |
-| Privacy tiers, secure aggregation, differential privacy, threat models | [Security & Privacy](../work-groups/security-privacy/) |
-| Compute, orchestration, node operations, fault tolerance | [Infrastructure & Operations](../work-groups/infrastructure-operations/) |
-| Serving, integration patterns, participant rollout, developer experience | [Deployment & Adoption](../work-groups/deployment-adoption/) |
-| Anti-capture mechanics, contribution credit, decision rights | [Governance & Participation](../work-groups/governance-participation/) |
+| Work group | What it owns |
+| :--- | :--- |
+| [Data Governance](../work-groups/data-governance/) | Sovereign data sourcing, licensing, residency, provenance |
+| [Base Model Training](../work-groups/base-model-training/) | Adopted-base strategy, consortium training loop, aggregation |
+| [Sovereign Alignment](../work-groups/sovereign-alignment/) | Participant-owned alignment, post-training, sovereign-layer portability |
+| [Evaluation & Certification](../work-groups/evaluation-certification/) | Benchmarks, cultural-alignment metrics, certification, release gates |
+| [Security & Privacy](../work-groups/security-privacy/) | Privacy tiers, secure aggregation, differential privacy, threat models |
+| [Infrastructure & Operations](../work-groups/infrastructure-operations/) | Compute, orchestration, node operations, fault tolerance |
+| [Deployment & Adoption](../work-groups/deployment-adoption/) | Serving, integration patterns, participant rollout, developer experience |
+| [Governance & Participation](../work-groups/governance-participation/) | Anti-capture mechanics, contribution credit, decision rights |
 
-For detailed requirements, acceptance criteria, and milestones, see the [PRD](PRD.md).
+For detailed requirements, acceptance criteria, and milestones, see the [PRD](PRD.md) and the work group folders under [`docs/work-groups`](../docs/work-groups).

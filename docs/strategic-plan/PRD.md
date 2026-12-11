@@ -1,11 +1,19 @@
-# TAPESTRY — Product Requirements Document
+# Project Tapestry — Product Requirements Document
 
-**Version:** 1.1  
-**Date:** 2026-06-18  
-**Authority:** OPAN Leadership — LeCun (Chief Scientist), Nguyen (Chief Architect), Annunziata (AI Alliance Chair, Program & Policy)  
-**Status:** Draft for leadership review  
+| Field       | Value             |
+| :---------- | :---------------- |
+| Status      | Draft             |
+| Confidence  | High (5/5)        |
+| Created     | June 18, 2026     |
+| Last Update | December 11, 2026 |
+| Version     | V1.1.1            |
 
-> **v1.1 — Reconciled to the ratified architecture.** Training-mechanism requirements (formerly described as "federated gradient sharing" at "1,000-node" edge scale) are updated to match the two-phase consortium-training model defined in [TAP-002](../architecture/decisions/adr-002-consortium-training.md) and [TAP-004](../architecture/decisions/adr-004-training-loop.md): a collaborative Shared-Base Loop (weight-vector contribution after Contributed CPT) plus per-member Sovereign Builds. Where this PRD and an ADR disagree, the ADR wins. *Tapestry-specific term definitions are consolidated in [`glossary.md`](../reference/glossary.md).*
+> [!NOTE]
+>
+> * **V1.1.1 - Mostly minor refinements. Major refinements planned for M2 (Q1 2027).
+> * **V1.1.0 — Reconciled to the ratified architecture.** Training-mechanism requirements (formerly described as "federated gradient sharing" at "1,000-node" edge scale) are updated to match the two-phase consortium-training model defined in [TAP-002](../architecture/decisions/adr-002-consortium-training.md) and [TAP-004](../architecture/decisions/adr-004-training-loop.md): a collaborative Shared-Base Loop (weight-vector contribution after Contributed CPT) plus per-member sovereign builds. Where this PRD and an ADR disagree, the ADR wins.
+>
+> _Tapestry-specific term definitions are consolidated in the [`Glossary`](../reference/glossary.md)._
 
 ---
 
@@ -56,18 +64,18 @@ Every major AI system in widespread use today is controlled by a small number of
 
 This is not a theoretical risk. It is the defining structural vulnerability of centralized AI. Nations cannot build sovereign digital infrastructure — healthcare systems, educational platforms, public administration — on AI they do not control. Enterprises cannot build critical industrial operations on AI their vendors can switch off. And the world's 7+ billion people who are not citizens of the US or China should not have to accept that their cultural identity, language, and values are second-class inputs to AI systems designed for someone else's context.
 
-**The implied contract TAPESTRY makes to every user: this AI is yours. It knows your context, speaks your language, reflects your values, and cannot be taken away.**
+**The implied contract Project Tapestry makes to every user: this AI is yours. It knows your context, speaks your language, reflects your values, and cannot be taken away.**
 
 ---
 
 ## 2. Product Vision
 
-TAPESTRY is an open-source, consortium-trained AI platform that delivers frontier-class performance — specifically in healthcare, education, agriculture, governance, and climate — through a structural advantage that centralized models cannot replicate: access to sovereign public-sector data and deep cultural alignment. It simultaneously guarantees irrevocable, verifiable, exit-capable sovereignty to every participating nation, cultural community, and enterprise.
+Project Tapestry is an open-source, consortium-trained AI platform that delivers frontier-class performance — specifically in healthcare, education, agriculture, governance, and climate — through a structural advantage that centralized models cannot replicate: access to sovereign public-sector data and deep cultural alignment. It simultaneously guarantees irrevocable, verifiable, exit-capable sovereignty to every participating nation, cultural community, and enterprise.
 
 The platform is organized around three interlocking levels of sovereignty:
 
 | Level | Name | Who it serves | Core guarantee |
-|---|---|---|---|
+| :---- | :--- | :------------ | :------------- |
 | 1 | **National Sovereignty** | Governments and public institutions | Data never leaves the nation's borders; node operates under national law; complete exit in <72 hours |
 | 2 | **Socio-Cultural Sovereignty** | Communities, indigenous groups, language communities | AI reflects the community's own values; sacred knowledge is protected; community owns its constitutional AI |
 | 3 | **Industrial Sovereignty** | Enterprises, hospitals, schools, cooperatives | On-premise deployment; proprietary data never exposed externally; domain-specific optimization unachievable by generic models |
@@ -80,38 +88,28 @@ These three levels are not in tension with performance — they are the source o
 
 ### 3.1 Primary Goals (must achieve)
 
-**G1 — Frontier-class performance in target domains**  
-TAPESTRY sovereign variants must match or exceed the best available centralized model (GPT-4 class) on domain-specific, culturally-situated tasks in healthcare, education, agriculture, governance, and climate. "Frontier" means the model is the best available choice for its target users, not that it wins general academic benchmarks. A model that wins benchmarks but loses adoption has failed.
-
-**G2 — Irrevocable three-dimensional sovereignty**  
-Every participating entity — nation, community, or enterprise — must be able to verify at any time that:
-- Their data has not left their jurisdiction
-- Their node can operate fully independently of all other nodes
-- They can perform a complete, verified exit (full model + data export) in under 72 hours
-- No constitutional AI values have been imposed on them without their consent
+| #   | Name | Description |
+| :-- | :--- | :---------- |
+| G1  | **Frontier-class performance in target domains** | Project Tapestry sovereign variants must match or exceed the best available centralized model (GPT-4 class) on domain-specific, culturally-situated tasks in healthcare, education, agriculture, governance, and climate. "Frontier" means the model is the best available choice for its target users, not that it wins general academic benchmarks. A model that wins benchmarks but loses adoption has failed. |
+| G2  | **Irrevocable three-dimensional sovereignty** | Every participating entity — nation, community, or enterprise — must be able to verify at any time that: 1) Their data has not left their jurisdiction, 2) Their node can operate fully independently of all other nodes, 3) They can perform a complete, verified exit (full model + data export) in under 72 hours, and 4) No constitutional AI values have been imposed on them without their consent. |
 
 ### 3.2 Secondary Goals (should achieve)
 
-**G3 — Open, vibrant ecosystem**  
-Foundation models released under Apache 2.0. Target: 5M+ downloads and 10,000+ community-derived models within 36 months (LLaMA ecosystem as benchmark).
-
-**G4 — Multi-stakeholder governance with no single point of control**  
-No nation, corporation, or individual can unilaterally block, redirect, or revoke TAPESTRY for any participant.
-
-**G5 — Scalable consortium infrastructure**  
-Architecture must support 7 initial G7 members in the Shared-Base Loop, scaling to a global consortium of institutional members, while keeping each loop round (Contributed CPT → weight-vector upload → merge → redistribute) on the order of minutes for cluster-like deployments. Sovereign Builds (Phase 2) are unbounded — each member's deployable model is produced independently.
-
-**G6 — Measurable societal impact**  
-Documented, independently verified improvements in real-world outcomes in target sectors by Month 36.
+| #   | Name | Description |
+| :-- | :--- | :---------- |
+| G3  | **Open, vibrant ecosystem** | Foundation models released under Apache 2.0. Target: 5M+ downloads and 10,000+ community-derived models within 36 months (LLaMA ecosystem as benchmark). |
+| G4  | **Multi-stakeholder governance with no single point of control** | No nation, corporation, or individual can unilaterally block, redirect, or revoke Project Tapestry for any participant. |
+| G5  | **Scalable consortium infrastructure** | Architecture must support 7 initial G7 members in the Shared-Base Loop, scaling to a global consortium of institutional members, while keeping each loop round (Contributed CPT → weight-vector upload → merge → redistribute) on the order of minutes for cluster-like deployments. Sovereign Builds (Phase 2) are unbounded — each member's deployable model is produced independently. |
+| G6  | **Measurable societal impact** | Documented, independently verified improvements in real-world outcomes in target sectors by Month 36. |
 
 ### 3.3 Non-Goals
 
-- **Not** competing with GPT-4 on general-purpose English academic benchmarks. Competitive is sufficient; supremacy is not the goal.
-- **Not** a single centralized AI product. TAPESTRY will never be deployed as a monolithic vendor offering.
-- **Not** targeting consumer chat applications. The focus is on high-stakes domain applications where sovereignty and cultural accuracy matter.
-- **Not** claiming AGI or superintelligence. LeCun's own UN briefing frames superintelligence as 10–20 years away; TAPESTRY targets appropriately-scaled AI for near-term societal benefit.
-- **Not** dictating AI governance to non-sovereign entities (corporations, individuals). Governance framework applies to sovereign participants; it does not impose regulation on the broader industry.
-- **Not** replacing existing AI systems that adequately serve their users. TAPESTRY complements existing AI where sovereignty and cultural accuracy are not critical.
+* Competing with GPT-4 on general-purpose English academic benchmarks. Competitive is sufficient; supremacy is not the goal.
+* A single centralized AI product. Project Tapestry will never be deployed as a monolithic vendor offering.
+* Targeting consumer chat applications. The focus is on high-stakes domain applications where sovereignty and cultural accuracy matter.
+* Claiming AGI or superintelligence. LeCun's own UN briefing frames superintelligence as 10–20 years away; Project Tapestry targets appropriately-scaled AI for near-term societal benefit.
+* Dictating AI governance to non-sovereign entities (corporations, individuals). Governance framework applies to sovereign participants; it does not impose regulation on the broader industry.
+* Replacing existing AI systems that adequately serve their users. Project Tapestry complements existing AI where sovereignty and cultural accuracy are not critical.
 
 ---
 
@@ -125,7 +123,7 @@ Documented, independently verified improvements in real-world outcomes in target
 
 **Key pain today:** Critical public-sector data cannot legally leave national borders, so no commercial AI provider can train on it. Governments are therefore forced to choose between (a) using inferior AI that lacks their data or (b) exporting sensitive citizen data in violation of national law.
 
-**What TAPESTRY gives them:** A sovereign node that trains on their data in-country, contributes encrypted learning to the global model without exposing raw data, and can be disconnected and operated independently at any time.
+**What Project Tapestry gives them:** A sovereign node that trains on their data in-country, contributes encrypted learning to the global model without exposing raw data, and can be disconnected and operated independently at any time.
 
 **Adoption criterion:** Government IT teams can deploy a working sovereign node in under 3 commands from the reference implementation. The sovereignty guarantee must be machine-verifiable, not trust-based.
 
@@ -137,7 +135,7 @@ Documented, independently verified improvements in real-world outcomes in target
 
 **Key pain today:** All major AI systems encode dominant-culture assumptions. They perform poorly in minority languages, misrepresent cultural concepts through translation layers, and treat indigenous knowledge as freely extractable training data.
 
-**What TAPESTRY gives them:** A constitutional AI layer they define and own, with explicit protection for sacred knowledge domains, and participation in the governance of any AI trained on their data.
+**What Project Tapestry gives them:** A constitutional AI layer they define and own, with explicit protection for sacred knowledge domains, and participation in the governance of any AI trained on their data.
 
 **Adoption criterion:** Community cultural review board can configure, validate, and audit the constitutional AI layer without requiring engineering expertise. Sacred knowledge boundaries are enforced at the infrastructure level, not by policy alone.
 
@@ -149,7 +147,7 @@ Documented, independently verified improvements in real-world outcomes in target
 
 **Key pain today:** Generic models are not specialized enough for industrial precision tasks. Fine-tuning on proprietary data with cloud providers creates unacceptable data exfiltration risk. On-premise deployment of state-of-the-art models requires prohibitive infrastructure investment.
 
-**What TAPESTRY gives them:** Industrial sovereignty — on-premise deployment capability, domain-specific fine-tuning on proprietary data with no external exposure, and performance advantages from specialization that generic models cannot replicate.
+**What Project Tapestry gives them:** Industrial sovereignty — on-premise deployment capability, domain-specific fine-tuning on proprietary data with no external exposure, and performance advantages from specialization that generic models cannot replicate.
 
 **Adoption criterion:** Enterprise can generate a domain-specific sovereign variant in under 72 hours. Performance must demonstrably exceed generic models on the enterprise's own evaluation tasks.
 
@@ -159,27 +157,27 @@ Documented, independently verified improvements in real-world outcomes in target
 
 **Core need:** A high-quality, openly licensed foundation model with a strong general baseline, active community governance, and an ecosystem that rewards contribution.
 
-**What TAPESTRY gives them:** TAPESTRY-GLOBAL — Apache 2.0 licensed, competitive with leading open-source models on general tasks, immediately downloadable, and improvable by the community.
+**What Project Tapestry gives them:** Project Tapestry-GLOBAL — Apache 2.0 licensed, competitive with leading open-source models on general tasks, immediately downloadable, and improvable by the community.
 
-**Adoption criterion:** TAPESTRY-GLOBAL scores within 5–10 points of the best open-source models on MMLU and HumanEval. Community contribution pathway is documented and low-friction.
+**Adoption criterion:** Project Tapestry-GLOBAL scores within 5–10 points of the best open-source models on MMLU and HumanEval. Community contribution pathway is documented and low-friction.
 
 ---
 
 ## 5. Performance Requirements
 
-The core thesis: **TAPESTRY wins performance through data advantages and alignment depth that centralized models structurally cannot replicate — not through raw parameter count.**
+The core thesis: **Project Tapestry wins performance through data advantages and alignment depth that centralized models structurally cannot replicate — not through raw parameter count.**
 
 Three unique performance advantages:
 
 | Advantage | Source | Why centralized models can't replicate |
-|---|---|---|
+| :-------- | :----- | :------------------------------------- |
 | **Public-sector data access** | National sovereignty (Level 1) | Healthcare, education, governance datasets are legally restricted to national jurisdictions. Commercial entities cannot access them. |
 | **Cultural alignment depth** | Socio-cultural sovereignty (Level 2) | Community-participatory constitutional AI captures thousands of cultural variations. One-size-fits-all approaches cannot. |
 | **Domain specialization** | Industrial sovereignty (Level 3) | Organizations won't share proprietary data with centralized providers. On-premise specialization is inaccessible to cloud models. |
 
 ### PR-1 — Domain performance (Must)
 
-In the five target domains, TAPESTRY sovereign variants must meet or exceed the best available centralized model on culturally-situated domain benchmarks:
+In the five target domains, Project Tapestry sovereign variants must meet or exceed the best available centralized model on culturally-situated domain benchmarks:
 
 - **Healthcare**: Diagnostic accuracy for region-specific conditions and local clinical guidelines
 - **Education**: Curriculum-aligned learning content generation and assessment in native language
@@ -191,11 +189,11 @@ Initial target: **≥15% performance gain** on culturally-situated tasks vs. equ
 
 ### PR-2 — General-purpose baseline (Must)
 
-TAPESTRY-GLOBAL must score **within 5–10 points** of the leading open-source model of comparable parameter count on MMLU and HumanEval. Users selecting TAPESTRY-GLOBAL must have a credible general-purpose foundation model — not a compromise.
+Project Tapestry-GLOBAL must score **within 5–10 points** of the leading open-source model of comparable parameter count on MMLU and HumanEval. Users selecting Project Tapestry-GLOBAL must have a credible general-purpose foundation model — not a compromise.
 
 ### PR-3 — Cultural task supremacy (Must)
 
-On culturally-specific evaluation suites (native language comprehension, cultural appropriateness scoring, values alignment), sovereign variants must **outperform all alternatives by ≥20%**. This is the category TAPESTRY is designed to dominate.
+On culturally-specific evaluation suites (native language comprehension, cultural appropriateness scoring, values alignment), sovereign variants must **outperform all alternatives by ≥20%**. This is the category Project Tapestry is designed to dominate.
 
 ### PR-4 — Inference latency overhead (Should)
 
@@ -203,7 +201,7 @@ The constitutional AI enforcement layer must add **<5ms latency overhead** per i
 
 ### PR-5 — Hallucination rate (Must)
 
-TAPESTRY models must not hallucinate at higher rates than open-source models of equivalent parameter count. The JEPA architectural track is expected to improve on this baseline over time by reducing reliance on generative pattern completion.
+Project Tapestry models must not hallucinate at higher rates than open-source models of equivalent parameter count. The JEPA architectural track is expected to improve on this baseline over time by reducing reliance on generative pattern completion.
 
 ### PR-6 — Cultural appropriateness (Must)
 
@@ -253,7 +251,7 @@ Every sovereign variant must be deployable entirely on the enterprise's own infr
 Enterprises must be able to fine-tune sovereign variants on their proprietary data without that data ever leaving their infrastructure boundary. The fine-tuning process must be executable entirely locally, with cryptographic proof of data containment available to enterprise auditors.
 
 **SR-11 — Variant generation time (Should)**  
-An enterprise must be able to generate a new domain-specific sovereign variant — starting from TAPESTRY-GLOBAL, applying constitutional AI configuration, and running domain fine-tuning — in **under 72 hours** on standard enterprise-grade hardware.
+An enterprise must be able to generate a new domain-specific sovereign variant — starting from Project Tapestry-GLOBAL, applying constitutional AI configuration, and running domain fine-tuning — in **under 72 hours** on standard enterprise-grade hardware.
 
 ### 6.4 Cross-Level Sovereignty
 
@@ -272,7 +270,7 @@ All training events, model updates, data accesses, constitutional AI changes, an
 
 ### AR-1 — Consortium training protocol (Must)
 
-TAPESTRY must implement the Shared-Base Loop (Phase 1 of consortium training, [TAP-004](../architecture/decisions/adr-004-training-loop.md)) supporting a minimum of 7 participating members, with:
+Project Tapestry must implement the Shared-Base Loop (Phase 1 of consortium training, [TAP-004](../architecture/decisions/adr-004-training-loop.md)) supporting a minimum of 7 participating members, with:
 - Per-round latency (weight-vector upload + coordinator merge + redistribute) on the order of **minutes** for cluster-like deployments
 - End-to-end encryption for all weight-vector transfers
 - Secure aggregation (no member's raw data or per-step gradients visible to the coordinator or other members)
@@ -280,6 +278,9 @@ TAPESTRY must implement the Shared-Base Loop (Phase 1 of consortium training, [T
 - Pluggable aggregation (FedAvg-class by default; DiLoCo / model merging / distillation swappable per [TAP-007](../architecture/decisions/adr-007-architecture-comparison.md))
 
 ### AR-2 — 70/30 separation principle (Must)
+
+> [!NOTE]
+> The numbers "70" and "30" are _working numbers_. The actual distribution may be significantly different.
 
 The architecture must maintain a strict separation between:
 - **Universal infrastructure (70%)**: Consortium training protocol, privacy-preserving aggregation, member-robustness, audit logging, exit procedures, sovereignty verification. Identical across all nations. No hard-coded cultural assumptions.
@@ -289,7 +290,7 @@ This separation is non-negotiable. Any design that bleeds national assumptions i
 
 ### AR-3 — Sovereign node reference implementation (Must)
 
-A working sovereign node must be deployable from the reference implementation using **3 commands or fewer**. The reference implementation must include:
+A working sovereign node must be deployable from the reference implementation using **a minumum number of commands in under a working day**. The reference implementation must include:
 - Core sovereignty enforcement (`SovereignNode` class)
 - Nation-agnostic consortium training client
 - Example national configuration for each initial node (France, Japan, Canada, South Korea, Vietnam)
@@ -298,23 +299,24 @@ A working sovereign node must be deployable from the reference implementation us
 
 ### AR-4 — Model hierarchy (Must)
 
-TAPESTRY must maintain a clear four-level model hierarchy:
+Project Tapestry must maintain a clear four-level model hierarchy:
 
-1. **TAPESTRY-GLOBAL** — Open-source foundation model, continuously improved through the Shared-Base Loop from all contributing members. Available immediately for users without sovereignty requirements. Apache 2.0.
-2. **Regional variants** (e.g., TAPESTRY-EU, TAPESTRY-APAC) — Fine-tuned with regional data and configuration.
-3. **National variants** (e.g., TAPESTRY-FR, TAPESTRY-JP) — Fine-tuned with national public-sector data and national constitutional AI.
-4. **Entity variants** (e.g., TAPESTRY-HOSPITAL-LYON) — Fine-tuned with entity-specific data on entity-owned infrastructure.
+1. **Project Tapestry-GLOBAL** — Open-source foundation model, continuously improved through the Shared-Base Loop from all contributing members. Available immediately for users without sovereignty requirements. Apache 2.0.
+2. **Regional variants** (e.g., Project Tapestry-EU, Project Tapestry-APAC) — Fine-tuned with regional data and configuration.
+3. **National variants** (e.g., Project Tapestry-FR, Project Tapestry-JP) — Fine-tuned with national public-sector data and national constitutional AI.
+4. **Entity variants** (e.g., Project Tapestry-HOSPITAL-LYON) — Fine-tuned with entity-specific data on entity-owned infrastructure.
 
 Users must be able to start at Level 1 (no sovereignty overhead) and migrate to higher levels as requirements evolve, without rebuilding their application.
 
 ### AR-5 — Dual architecture track (Should)
 
-TAPESTRY must support two complementary architectural tracks in parallel:
+Project Tapestry may support two or more complementary architectural tracks in parallel:
 
 - **Track 1 — Generative (Transformer-based)**: Production-ready, immediately deployable for language tasks (clinical notes, educational content, governance documents, cultural knowledge Q&A).
 - **Track 2 — JEPA (Joint Embedding Predictive Architecture)**: Under development, targeting predictive and physical-world modeling tasks (crop yield prediction, climate adaptation, epidemiological forecasting). Expected to reduce hallucination rate and improve efficiency relative to generative models.
+- ... other tracks that emerge as important, such as decision models, diffusion models, etc.
 
-Both tracks participate in consortium training. Nodes select the appropriate architecture for their use case. The consortium training protocol must support heterogeneous architectures without requiring all nodes to use the same model type.
+All tracks participate in consortium training. Nodes select the appropriate architecture for their use case. The consortium training protocol must support heterogeneous architectures without requiring all nodes to use the same model type.
 
 ### AR-6 — Scale validation (Must)
 
@@ -322,7 +324,7 @@ The consortium training protocol must be designed for and validated at the conso
 - Per-round loop latency on the order of minutes at production membership
 - Robustness to failed or misbehaving members at production membership (per SR-13)
 - Sovereign Builds (Phase 2) unbounded — each member's deployable model is produced independently
-- Exit procedure completable in <72 hours at any membership size
+- Exit procedure must complete in <72 hours at any membership size
 
 ---
 
@@ -330,7 +332,7 @@ The consortium training protocol must be designed for and validated at the conso
 
 ### GR-1 — Governance Committee (Must)
 
-A permanent TAPESTRY Governance Committee must be established at or before the G7 Summit (June 2026). Composition:
+A permanent Project Tapestry Governance Committee must be established at or before the G7 Summit (June 2026). Composition:
 - **Technical co-chair**: Chief Scientist (LeCun)
 - **Implementation co-chair**: Chief Architect (Nguyen)
 - **Coordination chair**: AI Alliance Chair, Program & Policy (Annunziata)
@@ -338,7 +340,9 @@ A permanent TAPESTRY Governance Committee must be established at or before the G
 - **UN Observer**: Representing global public interest
 - **Cultural advisors**: Nominated by Cultural Review Boards
 
-No single member or nation holds veto power. Technical decisions require Chief Scientist approval. Governance decisions require a majority of principals. Deployment decisions require all three principals.
+This committee must be revisited and modified as appropriate **every six months.**
+
+No single member or nation holds veto power. Technical and governance decisions require a majority of principals or their delegates.
 
 ### GR-2 — Cultural Review Boards (Must)
 
@@ -372,11 +376,11 @@ The governance framework must be structured so that no single nation, corporatio
 
 ### DR-1 — Cultural coverage (Must)
 
-Phase 1 (Month 6): All G7 official languages (English, French, German, Japanese, Italian) fully supported, with major dialects included. Minimum 15% of training data from underrepresented cultural groups.
+The timeline for the following phases is TBD.
 
-Phase 2 (Month 18): 100 languages supported. Minimum 100,000 cultural samples per language.
-
-Phase 3 (Month 36): 1,000 languages supported. 100M+ total cultural samples across the network.
+* **Phase 1:** All G7 official languages (English, French, German, Japanese, Italian) fully supported, with major dialects included. Minimum 15% of training data from underrepresented cultural groups.
+* **Phase 2:** 100 languages supported. Minimum 100,000 cultural samples per language.
+* **Phase 3:** 1,000 languages supported. 100M+ total cultural samples across the network.
 
 ### DR-2 — Public-sector data access (Must)
 
@@ -408,24 +412,26 @@ An automated bias detection system must continuously identify representation gap
 - Training data: **CDLA-2.0** (Community Data License Agreement)
 - Documentation: **CC BY 4.0**
 
-No copyleft or restrictive licensing. Any developer or institution must be able to use, modify, and redistribute TAPESTRY without license fees or restrictions beyond attribution.
+No copyleft or restrictive licensing. Any developer or institution must be able to use, modify, and redistribute Project Tapestry without license fees or restrictions beyond attribution.
 
 ### OS-2 — Derivative model support (Must)
 
-TAPESTRY-GLOBAL must be designed to support rapid derivative model creation. Target: 100+ community derivatives within 6 months of first release, 10,000+ within 36 months. Architecture, tooling, and documentation must be optimized for derivative creation, not just use.
+Project Tapestry-GLOBAL must be designed to support rapid derivative model creation. Target: 100+ community derivatives within 6 months of first release, 10,000+ within 36 months. Architecture, tooling, and documentation must be optimized for derivative creation, not just use.
 
 ### OS-3 — Community contribution pathway (Must)
 
-A documented, low-friction process for community contributions — model improvements, cultural data, evaluation benchmarks, constitutional AI configurations — must be in place before the public release of TAPESTRY-GLOBAL. The process must not require institutional affiliation or formal partnership.
+A documented, low-friction process for community contributions — model improvements, cultural data, evaluation benchmarks, constitutional AI configurations — must be in place before the public release of Project Tapestry-GLOBAL. The process must not require institutional affiliation or formal partnership.
 
 ---
 
 ## 11. Success Metrics
 
-| Metric | Phase 1 (Month 6) | Phase 2 (Month 18) | Phase 3 (Month 36) |
-|---|---|---|---|
+The timeline for the following phases is TBD.
+
+| Metric | Phase 1 | Phase 2 | Phase 3 |
+| :----- | :------ | :------ | :------ |
 | Sovereign nodes operational | 2 (France, Japan) | 7 (all G7) | 50+ |
-| TAPESTRY-GLOBAL downloads | First release | 500K | 5M+ |
+| Project Tapestry-GLOBAL downloads | First release | 500K | 5M+ |
 | Community derivative models | — | 100+ | 10,000+ |
 | Domain performance vs. best centralized model | Demo benchmark established | +15% on target domain tasks | Sustained +15%, cultural tasks +20%+ |
 | Cultural appropriateness rate | Baseline set | >99% | >99% |
@@ -441,12 +447,13 @@ A documented, low-friction process for community contributions — model improve
 
 ## 12. Milestones and Timeline
 
-```
-Phase 0 — Foundation (Now – May 2026)
-Phase 1 — G7 Launch (Jun – Dec 2026)
-Phase 2 — Ecosystem Growth (Jan 2027 – Jun 2027)
-Phase 3 — Planetary Scale (Jul 2027 – Dec 2027)
-```
+> [!NOTE]
+> (Dec. 2026) The following schedule was never realistic and will be revised during Milestone 2 (1Q 2027).
+
+* **Phase 0:** Foundation (Now – May 2026)
+* **Phase 1:** G7 Launch (Jun – Dec 2026)
+* **Phase 2:** Ecosystem Growth (Jan 2027 – Jun 2027)
+* **Phase 3:** Planetary Scale (Jul 2027 – Dec 2027)
 
 | Milestone | Target Date | Owner | Deliverable |
 |---|---|---|---|
@@ -456,7 +463,7 @@ Phase 3 — Planetary Scale (Jul 2027 – Dec 2027)
 | G7 Summit announcement | Jun 2026 | Macron + Takaichi | Public multi-nation commitment |
 | France sovereign node live | Jul 15, 2026 | Nguyen + France AI Commission | Production node, live public demo |
 | Japan sovereign node live | Sep 15, 2026 | Nguyen + Japan node team | Production node, Asia-Pacific demo |
-| TAPESTRY-GLOBAL Phase 1 released | Dec 2026 | LeCun + Nguyen | Apache 2.0 public release |
+| Project Tapestry-GLOBAL Phase 1 released | Dec 2026 | LeCun + Nguyen | Apache 2.0 public release |
 | 7 G7 nodes operational | Dec 2026 | Annunziata | Full G7 sovereign coverage |
 | 100+ community derivative models | Month 18 | Open ecosystem | Community contribution milestone |
 | Performance benchmark: +15% in target domains | Month 18 | Evaluation Work Group | Published benchmark results |
@@ -468,7 +475,7 @@ Phase 3 — Planetary Scale (Jul 2027 – Dec 2027)
 ## 13. Risks and Mitigations
 
 | Risk | Likelihood | Impact | Mitigation |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | Frontier model performance gap is too large to close in target domains | Medium | Fatal (adoption failure) | Lead with domains where sovereign data access creates the largest gap (rural healthcare, regional agriculture); benchmark early; adjust scope before scaling |
 | "Too French" perception undermines global adoption | Medium | High | Nation-agnostic 70/30 architecture; Japan and Canada nodes deployed alongside France; governance co-chaired by non-French nations; open documentation of nation-specific configs |
 | Hardware partnership failure (NVIDIA, AMD) | Medium | High | Dual-track hardware strategy; AMD as independent path; EU hardware partnerships; cloud-sovereign Phase 1 fallback with path to hardware sovereignty in Phase 3 |
@@ -494,19 +501,19 @@ Phase 3 — Planetary Scale (Jul 2027 – Dec 2027)
 
 5. **Industrial tier business model**: What sustains the open-source foundation while enabling enterprise deployments at the scale and quality enterprises require? An unsustainable funding model is a sovereignty risk in itself.
 
-6. **Base pre-training vs. Shared-Base Loop**: TAPESTRY-GLOBAL's base is compute-intensive. At what stage does Shared-Base Loop contribution begin, and what is the adopted-base vs. consortium-contributed share of the Shared Base? This affects both performance claims and sovereignty claims.
+6. **Base pre-training vs. Shared-Base Loop**: Project Tapestry-GLOBAL's base is compute-intensive. At what stage does Shared-Base Loop contribution begin, and what is the adopted-base vs. consortium-contributed share of the Shared Base? This affects both performance claims and sovereignty claims.
 
-7. **Regulatory harmonization**: How does TAPESTRY handle conflicting national laws — for example, two participating nations with incompatible data-sharing regulations that both want to contribute to the same global model update?
+7. **Regulatory harmonization**: How does Project Tapestry handle conflicting national laws — for example, two participating nations with incompatible data-sharing regulations that both want to contribute to the same global model update?
 
 ---
 
 ## 15. References
 
 - LeCun, Y. UN Security Council Briefing S/PV.9821 (December 19, 2023)
-- TAPESTRY Strategic Plan: `strategic-plan/` (aitomatic/aia-tapestry)
+- Project Tapestry Strategic Plan: `strategic-plan/` (aitomatic/aia-tapestry)
 - AI Alliance Project Tapestry (public): https://thealliance.ai/projects/tapestry
 - AI Alliance Technical Repo: https://github.com/The-AI-Alliance/tapestry
 
 ---
 
-*This PRD is a living document. Changes require review by OPAN Leadership. All design documents derived from this PRD must trace their requirements back to Section 3 (Goals) and resolve any conflicts before implementation begins.*
+*This PRD is a living document. Changes require review by the Tapestry Leadership. All design documents derived from this PRD must trace their requirements back to Section 3 (Goals) and resolve any conflicts before implementation begins.*

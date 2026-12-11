@@ -34,8 +34,8 @@ Out of scope:
 
 ## Requirement Summary
 
-| ID | Requirement | Rationale |
-| :-- | :---------- | :-------- |
+| ID    | Requirement | Rationale |
+| :---- | :---------- | :-------- |
 | INF-1 | Define a minimum viable participant node. | Participants need a clear baseline for storage, compute, networking, identity, logging, and operational ownership. |
 | INF-2 | Support heterogeneous hardware and software backends. | Tapestry participants will not all use the same accelerators, drivers, orchestration tools, or operating environments. |
 | INF-3 | Govern and observe data that crosses a Tapestry-managed boundary. | Shared contributions, shared experiments, and certification claims must respect dataset-specific residency, visibility, license, and allowed-use constraints without governing every private participant activity. |
