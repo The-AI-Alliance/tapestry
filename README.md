@@ -116,7 +116,7 @@ We will show both the GNU `make` command for a task, followed by the correspondi
 
 > [!TIP]
 > 1. Use `make -n some_target` to see the command invocations used when `some_target` is built, without executing those commands.
-> 2. _All_ the `make` targets have a `*-watch` variant, which will keep invoking the commands as files are saved. However, when a command has its own built-in watch feature, like `ruff` and `ty` (discussed below), that feature is used. Otherwise, for all other `make` targets (for example, `unit-tests`), the CLI command [`fswatch`](https://emcrisostomo.github.io/fswatch/), which we installed above, is used in an "infinite" loop to watch the file system and invoke the make target when changes are detected. `fswatch` supports almost all platforms, including Windows.
+> 2. _All_ the `make` targets have a `*-watch` variant, which will keep invoking the commands as files are saved. However, when a command has its own built-in watch feature, like `ruff` and `ty` (discussed below), that feature is used. Otherwise, for all other `make` targets (for example, `unit-tests` and `type-check`), the CLI command [`fswatch`](https://emcrisostomo.github.io/fswatch/), which we installed above, is used in an "infinite" loop to watch the file system and invoke the make target when changes are detected. `fswatch` supports almost all platforms, including Windows.
 
 ### Running Tests
 
@@ -261,19 +261,20 @@ Note that `black` may reformat your code, so be sure to commit any changes. the 
 ```shell
 make before-pr-top       # The top-level code only.
 make before-pr-contrib   # The contrib/* code only.
+make contrib-type-check  # Just the type-check target on the contrib/* code only.
 ```
 
-You can run a specific quality target on one or more contributions as follows. Let's suppose there is a `contrib/foo` contribution and you want to run `make format` on it:
+You can run all the `before-pr` quality checks or specific ones for just one or few of the `contrib/*` contributions by overriding the default definition of `CONTRIB_DIRS`, which is a list of all the directories `contrib/*`. Let's suppose there is a `contrib/johndoe-foo` contribution and you want to run the equivalent of `make before-pr` or `make type-check` on it. Use the following commands **in the top-level directory**:
 
 ```shell
-# Make "format" just for "contrib/foo"
-make SRC_DIR=contrib/foo SPEC_DIR=contrib/foo --include-dir=contrib/foo format
+make CONTRIB_DIRS=contrib/johndoe-foo before-pr-contrib
+make CONTRIB_DIRS=contrib/johndoe-foo contrib-type-check
 ```
 
-If you want to run `make format` for **all** `contrib/*` contributions:
+For more than one contribution, quote the definition, e.g.,
 
 ```shell
-make contrib-format
+make CONTRIB_DIRS="contrib/johndoe-foo contrib/johndoe-bar" before-pr-contrib
 ```
 
 ## Project Code Structure

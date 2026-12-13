@@ -110,27 +110,28 @@ Before discussing customization options, let's describe how you can build these 
 First, to run the checks for _all_ the contributions, start in the _top-level directory_ and run either of the following commands:
 
 ```shell
-make before-pr-contrib  # Run all of the checks for all contrib/*
-make contrib-pylint     # Run just `pylint` for all contrib/*
+make before-pr-contrib   # Run all of the checks for all contrib/*
+make contrib-type-check  # Run just `type-check` for all contrib/*
 ```
 
-(Substitute `pylint` with any of the other quality check targets mentioned above, as desired.)
-To run checks for your contribution only, let's assume it is named `contrib/johndoe-foo`, then use the following command in the top-level directory to run all the quality targets:
+(Substitute `type-check` with any of the other quality check targets mentioned above, as desired.)
+
+To run checks for your contribution only, let's assume it is named `contrib/johndoe-foo`, then use the following commands **in the top-level directory** to run all the `before-pr` quality targets or just the `type-check` check (for example):
 
 ```shell
-make SRC_DIR=contrib/johndoe-foo SPEC_DIR=contrib/johndoe-foo --include-dir=contrib/johndoe-foo format ruff pylint type-check tests
+make CONTRIB_DIRS=contrib/johndoe-foo before-pr-contrib
+make CONTRIB_DIRS=contrib/johndoe-foo contrib-type-check
 ```
 
-The `SRC_DIR=...` and `SPEC_DIR=...` definitions point to the contribution's directory so the quality targets run from there. The `--include-dir=...` argument is used to tell `make` to search in the same directory for include files, in our case, the customization file `.custom.mk`.
-
-The `do-contrib-before-pr` target mentioned above also uses this command, running it once for each contribution. Similarly, the `contrib-x` targets also use this command, with the `x` target being one of the list of all the quality targets: `format ruff pylint type-check unit-tests`.
-
 > [!TIP]
-> Problems found while type checking often take the most time to fix, use this command to continuously and automatically re-run the type checker as you fix issues and save the files:
+>
+> 1. You can define `CONTRIB_DIRS` with multiple, space-separated directories; just be sure to quote the definition!
+> 2. Problems found while type checking often take the most time to fix, use this command instead to continuously and automatically re-run the type checker as you fix issues and save the files:
 > ```shell
-> make SRC_DIR=contrib/johndoe-foo --include-dir=contrib/johndoe-foo type-check-watch
+> make CONTRIB_DIRS=contrib/johndoe-foo contrib-type-check-watch
 > ```
 > Exit using control-C.
+> The `-watch` suffix works for most targets!
 
 ### How to Customize the Quality Checks
 
@@ -182,7 +183,7 @@ Try `make help-targets` in the top-level directory to see all the help messages 
 
 #### Disable Some Quality Checks
 
-The second customization mechanism is shown above in `.custom.mk` for _disabling_ two quality checks, `pylint` and `type-check`. These quality targets don't currently pass, nor do they need to pass for this proof of concept. Hence, they are disabled by _overriding_ the definitions of the `pylint-command` and `type-check-command` targets to print a warning message (as a reminder to the user), but not actually invoke `pylint` and `type-check`, respectively.
+The second customization mechanism is shown above in `.custom.mk` for _disabling_ two quality checks, `pylint` and `type-check`. These quality targets don't currently pass (in that example), nor do they need to pass for this proof of concept. Hence, they are disabled by _overriding_ the definitions of the `pylint-command` and `type-check-command` targets to print a warning message (as a reminder to the user), but not actually invoke `pylint` and `type-check`, respectively.
 
 How are these targets used? In the top level `.common.mk`, the `pylint` target is defined as follows (the other quality targets like `type-check` are similar):
 
