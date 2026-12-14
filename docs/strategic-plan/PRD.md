@@ -214,7 +214,12 @@ Culturally inappropriate outputs must occur at a rate of **<1%** across all sove
 ### 6.1 National Sovereignty (Level 1)
 
 **SR-1 — Data residency (Must)**  
-All data processed by a sovereign node must remain physically within the node operator's jurisdiction. Geographic enforcement must be implemented at the hardware or network level, not solely by policy. Hardware attestation must provide cryptographic proof of data location to auditors without requiring trust in the node operator's self-reporting.
+All data processed by a sovereign node must remain physically within the node operator's jurisdiction. Geographic enforcement must be implemented at the hardware or network level, not solely by policy. Auditors must be able to verify residency without relying on the node operator's self-reporting. Hardware attestation proves measured state on a specific chip, not the chip's location, so verification rests on a chain of three parts:
+- *Site binding.* At commissioning, an auditor records the endorsement key of the node's TPM during a physical inspection at a known site.
+- *Measured configuration.* A TPM 2.0 quote, with an auditor-supplied nonce and an attestation key certified to that endorsement key, shows which boot chain and which egress-controlling configuration run on the registered chip. The auditor checks it against published reference values.
+- *Relocation controls.* Attestation cannot detect that the registered machine was moved. Tamper evidence, site audits or contractual controls cover this.
+
+Components outside the measurement (for example accelerator firmware on most GPU platforms) must be listed with any residency claim.
 
 **SR-2 — Verified exit capability (Must)**  
 Every sovereign node operator must be able to perform a complete, verified exit — comprising full model export, full training data export, and complete immutable audit trail — within **72 hours**. Exit must be:
