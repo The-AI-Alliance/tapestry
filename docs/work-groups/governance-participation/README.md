@@ -28,7 +28,8 @@ Out of scope: implementing technical controls, selecting benchmarks, or defining
 ## Early deliverables
 
 - A work-group operating model and decision-escalation path.
-- Contribution categories and credit/accounting requirements.
+- [Contribution categories and credit/accounting requirements](contribution-credit-
+requirements.md).
 - Anti-capture review checklist for architecture and operations decisions.
 - Certification governance proposal coordinated with Evaluation & Certification.
 
