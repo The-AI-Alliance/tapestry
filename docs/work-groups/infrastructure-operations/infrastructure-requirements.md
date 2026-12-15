@@ -153,3 +153,7 @@ This creates enough operational structure for early experiments while leaving ro
 - Which telemetry fields can be shared consortium-wide by default?
 - How long should participant nodes retain logs, manifests, and checkpoints?
 - Which artifact signatures or attestation mechanisms should be required before shared-base releases?
+  A proposed starting point, to be revisited when the Security & Privacy and Infrastructure work groups start (see [#379](https://github.com/The-AI-Alliance/tapestry/issues/379) and SR-1 in the PRD):
+  - a TPM 2.0 quote over the boot chain and configuration PCRs, with an attestation key certified to the endorsement key and a verifier-supplied nonce;
+  - the event log and reference values published, so a third party can replay the log;
+  - each model update manifest bound to a quote, for example by placing the manifest hash in the quote's qualifying data, which also gives `contrib/build4me2-contribution-validator` the provenance record it lists as follow-up work.
