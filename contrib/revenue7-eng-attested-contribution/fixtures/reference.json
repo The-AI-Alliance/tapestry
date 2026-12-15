@@ -1,0 +1,24 @@
+{
+  "events": [
+    {
+      "pcr": 0,
+      "digest": "82e9596a584c5017a5f67462539aaaaf755eb35477a03c6e047097b598cceabd",
+      "name": "bootloader"
+    },
+    {
+      "pcr": 4,
+      "digest": "4719259b6fe235c666626cfc476928ebfbeb58641ac7633d658d7e865d5ac66f",
+      "name": "kernel"
+    },
+    {
+      "pcr": 4,
+      "digest": "7305300cceaa1e3e20321bd20014585fa20989ff64af34b9193c34b924e6861a",
+      "name": "kernel command line"
+    },
+    {
+      "pcr": 14,
+      "digest": "e1e3ae8fd49a8ef668f0b5c933c0ab976744ff6bfab5f0d568edf6c22da7489e",
+      "name": "egress policy"
+    }
+  ]
+}
