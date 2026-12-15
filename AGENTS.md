@@ -138,6 +138,10 @@ make unit-tests WHICH_TESTS=tests/tapestry/training/consortium/test_policy.py
 - `types.py` in `training/consortium/` re-exports everything from `messages.py` for backward compatibility — prefer importing from `messages.py` in new code.
 - The `contrib/` tree has its own isolated `make` context: each contribution directory is invoked with `--include-dir $$dir` so a `.custom.mk` there applies only to that subdirectory. Do not assume top-level `make` targets cover `contrib/` automatically — use `make before-pr` (not `make before-pr-top`).
 
+## Documentation Updates
+
+You are encouraged to link to other documentation in this repository, such as under the [`docs`](docs) directory. However, when you do so, it is important to follow the _Tips_ shown in the section [Working with the Technical Documentation](README.md#working-with-the-technical-documentation) in the top-level [`README.md`](README.md).
+
 ## Plain English (PRs and issues)
 
 Write so a busy reviewer or contributor can understand the point without decoding jargon. Technical precision belongs *after* a clear opening, not instead of one.
