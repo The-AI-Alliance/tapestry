@@ -19,7 +19,7 @@ dev = [
     "pylint>=4.2.0",
     "black>=26.10.1",
     "ruff>=0.17.6",
-    "ty>=1.2.0",
+    "ty>=1.4.0",
 ]
 
 [build-system]
