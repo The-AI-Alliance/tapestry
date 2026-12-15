@@ -1,8 +1,12 @@
 # Contribution Categories and Credit Requirements
 
-| Field | Value |
-| :---------- | :---- |
-| Status | Early Draft |
+| Field       | Value             |
+| :---------- | :---------------- |
+| Status      | Draft             |
+| Confidence  | Medium (3/5)      |
+| Created     | December 14, 2026 |
+| Last Update | December 15, 2026 |
+
 
 This is a first draft of the "Contribution categories and credit/accounting requirements" that the [Governance & Participation README](README.md) lists as an early deliverable (issue [#326](https://github.com/The-AI-Alliance/tapestry/issues/326)). It answers three questions:
 
