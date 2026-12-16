@@ -1,0 +1,27 @@
+{
+  "node_id": "node-a",
+  "attest": "ff54434780180022000b17719df1856cf3c20e7b9371bdfb44732d21d3ef3094174294d690beb9214288002012452de0e7ac88fefb40a5dc7fad97c2d62a9ab2074b7dbaf0dc03bce090b4780000000000000196000000020000000001201910230016363600000001000b031140000020f02e4808647016c5b076be1694402e8ce7692c1073fbff4c1525b5e1cc801cb4",
+  "signature": "0018000b00208f126449c7c6a9dc313ec1f77de917925805d253f6af5fd0bbe0759d131223c50020f6186f029221897f50b5487fb7f2601c73f43b49686e5bab1aad324846c907a1",
+  "event_log": [
+    {
+      "pcr": 0,
+      "digest": "82e9596a584c5017a5f67462539aaaaf755eb35477a03c6e047097b598cceabd",
+      "name": "bootloader"
+    },
+    {
+      "pcr": 4,
+      "digest": "4719259b6fe235c666626cfc476928ebfbeb58641ac7633d658d7e865d5ac66f",
+      "name": "kernel"
+    },
+    {
+      "pcr": 4,
+      "digest": "7305300cceaa1e3e20321bd20014585fa20989ff64af34b9193c34b924e6861a",
+      "name": "kernel command line"
+    },
+    {
+      "pcr": 14,
+      "digest": "393c18f6fe420cb2d99a4c05b821ff5be3e433ed2f3335fc3c562c7e82cf3ac6",
+      "name": "egress policy"
+    }
+  ]
+}

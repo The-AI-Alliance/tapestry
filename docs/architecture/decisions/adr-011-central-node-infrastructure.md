@@ -1,11 +1,12 @@
 # TAP-011: Central Node Infrastructure
 
-| Field | Value |
-| :---- | :---- |
-| Status | Proposed |
-| Confidence | Strong (4/5) |
-| Date | July 13, 2026 |
-| Deciders | @elainechan, Contributors (proposed; verify and accept the infrastructure decision) |
+| Field       | Value             |
+| :---------- | :---------------- |
+| Status      | Proposed          |
+| Confidence  | Strong (4/5)      |
+| Created     | July 13, 2026     |
+| Last Update | December 15, 2026 |
+| Deciders    | @elainechan, Contributors (proposed; verify and accept the infrastructure decision) |
 
 ## Context
 
@@ -19,7 +20,7 @@ The central node is the coordinator described in [TAP-004](adr-004-training-loop
 1. Size the node.
 2. Ensure the sizing choices do not turn a governed coordination role into a control point over membership or contribution weighting.
 
-The _AWS Sovereign Node (Design C)_ is used below as a **reference implementation that assumes an AWS node is available** — it is a concrete example, not a hard requirement. The binding content of this ADR is the platform-neutral set of responsibilities, sizing, and governance properties; the AWS service names are one way to satisfy them. The issue observes the node "may not require many GPUs"; this ADR confirms and sharpens that, scoped to the M0 target — one core node plus two sovereign nodes, running a modest open model (≤8B–13B) through the Shared-Base Loop.
+The _AWS Sovereign Node (Design C)_ is used below as a **reference implementation that assumes an AWS node is available** — it is a concrete example, not a hard requirement. The binding content of this ADR is the platform-neutral set of responsibilities, sizing, and governance properties; the AWS service names are one way to satisfy them. The issue observes the node "may not require many GPUs"; this ADR confirms and sharpens that, scoped to the initial build-out target — one core node plus two sovereign nodes, running a modest open model (≤8B–13B) through the Shared-Base Loop.
 
 ## Decision
 
@@ -33,9 +34,9 @@ The central node is a **governed coordination role realized as a memory-bound se
     - b. The infrastructure should enforce the current admission and weighting decisions; it does not create them ([TAP-002](adr-002-consortium-training.md) shared governance; [TAP-004](adr-004-training-loop.md) open question 2).
 - **3. Auditable.** The PoC needs an append-only trail for admission, aggregation, and weighting decisions, with the fuller consortium-oversight sink from [TAP-008](adr-008-data-sovereignty.md) able to build on that later.
 
-Within those constraints, the M0 build is sized as follows. AWS bindings are marked as a reference; the requirement is the platform-neutral statement that precedes each.
+Within those constraints, the initial build-out is sized as follows. AWS bindings are marked as a reference; the requirement is the platform-neutral statement that precedes each.
 
-### Proposed M0 build
+### Proposed initial build-out
 
 **1. Compute — a memory-optimized host, no GPU.** Aggregation is element-wise weighted averaging of parameter tensors: memory-bandwidth-bound, not compute-bound. The host should be sized to keep the current Shared Base and at least one contributing weight vector resident at a time; if the merge path streams contributions from object storage, a smaller host is still acceptable for this first bring-up. At 13B in bf16, one full vector ≈ 26 GB (13B params × 2 bytes), so base + 2 contributions ≈ 78 GB. Evaluation is bursty and runs on demand, not on a standing GPU fleet. *Reference (AWS):* an `r7i.4xlarge` (128 GB) or `r7i.8xlarge` (256 GB) for aggregation; a single `g6e`/`g5` SageMaker Processing job per round for eval.
  
@@ -102,14 +103,14 @@ Strong (4/5). The confidence is scoped to the *engineering* decision — the mem
 Before changing this ADR from proposed to accepted:
 
 1. Confirm the PoC operating rule this ADR depends on: the host operator runs the node, but admission and contribution weighting stay outside unilateral operator control.
-2. Confirm the M0 scope this sizing assumes — one core node plus two sovereign nodes on a ≤13B model, averaging-class aggregation — against the actual #70 bring-up, and record any deviation that would move the compute envelope.
+2. Confirm the initial build-out scope this sizing assumes — one core node plus two sovereign nodes on a ≤13B model, averaging-class aggregation — against the actual #70 bring-up, and record any deviation that would move the compute envelope.
 3. Link the Flower compatibility review referenced in the Decision and Basis table as a citable artifact, so the "Flower supplies the round lifecycle/transport the PoC lacks" and `ContributionPolicy` → `aggregate_fit()` claims are verifiable rather than asserted.
-4. Choose the 70B residency remedy (streaming accumulation vs. out-of-core weighted-mean over safetensors shards) before Design C aggregation is built, so M0 code does not bake in full residency (see Consequences).
+4. Choose the 70B residency remedy (streaming accumulation vs. out-of-core weighted-mean over safetensors shards) before Design C aggregation is built, so the initial build-out code does not bake in full residency (see Consequences).
 5. File the standalone contribution-weighting-policy ADR (Phase 5, Decision 8) as a follow-up, so this ADR's conservative default does not become de facto policy by inertia. This ADR proposes that decision as a separate workstream; it does not carry it.
 6. Verify the durable-state and telemetry-disable requirements against the substrate actually chosen: if Flower is used, that `LinkState` is backed by a durable store rather than in-memory SQLite, and that `FLWR_TELEMETRY_ENABLED=0` is set on the central node. Where that store is SQLite on a network-mounted filesystem, confirm it is not, since SQLite on NFS-class storage produces `database is locked` failures.
 7. Stand up the mutually-authenticated ingress of item 5 once, end to end, against the substrate actually chosen, and record which shape it took (client-certificate mTLS or Flower SuperNode key auth) and what the member allow-list is keyed on. The existing WAN spike ran `--insecure`, so this requirement is currently asserted rather than exercised.
-8. State the M0 straggler rule for the sync barrier, even if the rule is "wait for both members, then abandon and rerun the round by hand". Give it a bounded wait and a logged cause so a missing member surfaces as an error rather than a hang. Where that rule could ever drop a contribution and still promote a base, route it through governance rather than setting it as a coordinator-side default.
-9. Record which failure points in a round are restartable at M0 and which are restart-from-zero, and confirm that abandoning and rerunning a round is acceptable at M0 cost. This is the minimum needed to hold the position that round checkpoint semantics can be deferred; the design itself is tracked on [#183](https://github.com/The-AI-Alliance/tapestry/issues/183).
+8. State the initial build-out straggler rule for the sync barrier, even if the rule is "wait for both members, then abandon and rerun the round by hand". Give it a bounded wait and a logged cause so a missing member surfaces as an error rather than a hang. Where that rule could ever drop a contribution and still promote a base, route it through governance rather than setting it as a coordinator-side default.
+9. Record which failure points in a round are restartable in the initial build-out and which are restart-from-zero, and confirm that abandoning and rerunning a round is acceptable at initial costs. This is the minimum needed to hold the position that round checkpoint semantics can be deferred; the design itself is tracked on [#183](https://github.com/The-AI-Alliance/tapestry/issues/183).
 
 ## Alternatives considered
 
@@ -123,7 +124,7 @@ Before changing this ADR from proposed to accepted:
 
 This ADR does not:
 
-- Decide the production (Design B/C) coordinator architecture. It sizes the M0 core node for one core plus two sovereign nodes on a ≤13B model; the 70B-class and N-member cases are named but deferred.
+- Decide the production (Design B/C) coordinator architecture. It sizes the initial build-out core node for one core plus two sovereign nodes on a ≤13B model; the 70B-class and N-member cases are named but deferred.
 - Choose the aggregation algorithm. It requires that the algorithm be swappable and sets FedAvg-class as the default; the FedAvg-vs-TIES-vs-DiLoCo choice is left to [TAP-007](adr-007-architecture-comparison.md)'s modular-contribution mandate and future evidence.
 - **Set the contribution-weighting policy.** It builds a governance-configurable, auditable weighting mechanism and a conservative default, but *whether and how* to weight is [TAP-004](adr-004-training-loop.md) open question 2, owned by consortium governance.
 - **Decide who is admitted to the consortium.** Membership admission is a governance decision ([TAP-002](adr-002-consortium-training.md)); this ADR only enforces an admission list technically and requires that enforcement not concentrate admission control in the node operator.
@@ -143,23 +144,23 @@ This ADR introduces infrastructure claims that touch earlier decisions. It does 
 | Phase 5, Decision 8 (weighting policy) — *referenced but unwritten* | TAP-004 open question 2 and TAP-007 defer the contribution-weighting policy to this decision, but no ADR yet records it | **Flag that this ADR's conservative default (published quality floor, otherwise-equal weighting) is load-bearing until that ADR exists** — if the governance decision is never written, the default becomes de facto policy by inertia. Propose a standalone weighting-policy ADR as the honest home for the question, filed as a separate follow-up rather than carried in this PR |
 | [TAP-007](adr-007-architecture-comparison.md) | Mandates a swappable contribution mechanism | Record that the swap point is realized as the coordinator's aggregation `Strategy`, and that memory-bound sizing assumes averaging-class aggregation — a shift to secure aggregation or DP-on-aggregate would revise the compute envelope |
 | [TAP-008](adr-008-data-sovereignty.md) | Requires auditable enforcement | Record the coordinator-side append-only oversight sink (signed admission, aggregation, and weighting decisions) as the coordinator half of that audit trail |
-| [Base-model selection](../../work-groups/base-model-training) | Contains both M0 and long-term model-selection material. | Ensure the infrastructure supports the model choices. |
+| [Base-model selection](../../work-groups/base-model-training) | Contains both initial build-out and long-term model-selection material. | Ensure the infrastructure supports the model choices. |
 | Proposed multi-node infrastructure | Shares the ingress channel and the coordinator-trust concern | Cross-reference: this ADR sizes, secures, and governs the node; the proposed multi-node infrastructure defines the channel and carries the channel-level anti-capture (DG3) mitigation |
 
 ## Consequences
 
-- **The 70B-class future breaks the "hold it all in memory" assumption.** At 70B one weight vector ≈ 140 GB (bf16), so base + 2 contributions (≈ 420 GB) already exceeds the 256 GB host this ADR sizes for at 13B; the aggregation service cannot keep full vectors resident. This is a constraint on the aggregation code, not a larger host, and must be designed in from M0 so the reference `_apply_weighted_average` path does not assume full residency. Two remedies are open and one should be chosen before Design C: 
+- **The 70B-class future breaks the "hold it all in memory" assumption.** At 70B one weight vector ≈ 140 GB (bf16), so base + 2 contributions (≈ 420 GB) already exceeds the 256 GB host this ADR sizes for at 13B; the aggregation service cannot keep full vectors resident. This is a constraint on the aggregation code, not a larger host, and must be designed in from the initial build-out so the reference `_apply_weighted_average` path does not assume full residency. Two remedies are open and one should be chosen before Design C:
     - 1. **streaming accumulation:** Add each full vector to a running weighted sum, then discard — simple, but still ~2 vectors resident, or 
     - 2. **out-of-core weighted-mean over safetensors shards:** Memory-map and average one parameter tensor at a time, bounding footprint to the largest tensor and decoupling it from model size.
 - **Eval is a dependency, not a given.** The cultural-alignment (WVS) benchmark and the safety-regression suite are themselves unbuilt infrastructure ([TAP-005](adr-005-sovereign-pipeline.md), [TAP-001](adr-001-core-plus-sovereign.md) DG6). The "measure progress" responsibility cannot be fully met until they exist; track them as their own workstreams.
 - **The governed-role constraint is load-bearing, not decorative.** Because the node sees every contribution and controls the merged base, the anti-capture promise fails if its operator can unilaterally admit/exclude members or set weighting — regardless of how good the network controls are. Admission and weighting must remain with consortium governance (TAP-002; TAP-004 Phase 5, Decision 7), and the proposed multi-node infrastructure must carry the channel-level mitigation. Whoever operates the node — the AI Alliance or anyone else — operates it under those constraints, not above them.
 - **The AWS bindings are a reference, not a requirement.** The AWS design doc assumes an AWS node is available; the obligations that actually bind are the platform-neutral responsibilities, sizing, and governance properties. A member or the consortium may host the central node on other infrastructure that meets them.
-- **A durable state backend is necessary but not sufficient for multi-day rounds.** Item 2 of the M0 build requires durable coordinator state, and Flower's `LinkState` supplies it, but what it persists is *infrastructure* state: runs, messages, node registrations, object metadata. It does not define what a *training round* checkpoints. Three things stay undefined and are the coordinator's to answer, not the substrate's:
+- **A durable state backend is necessary but not sufficient for multi-day rounds.** Item 2 of the initial build-out requires durable coordinator state, and Flower's `LinkState` supplies it, but what it persists is *infrastructure* state: runs, messages, node registrations, object metadata. It does not define what a *training round* checkpoints. Three things stay undefined and are the coordinator's to answer, not the substrate's:
     - 1. What state is written at each phase of the loop (distribute, collect, merge, evaluate, promote), and at which points a round is restartable rather than restart-from-zero.
     - 2. How a round that died mid-merge resumes, and specifically how to determine which member contributions were in versus out at the moment of failure, since a partially-applied weighted average is not a valid base and is not distinguishable from a complete one by inspection.
     - 3. How a sovereign node learns which round it is in after a coordinator restart, so a node that was mid-round does not submit into the wrong one.
-  For M0 with two known members a round is cheap enough to abandon and rerun, so this is not a blocker for the first bring-up. It becomes load-bearing as soon as a round costs enough that rerunning it is not the obvious answer. The design belongs in the round-semantics work tracked on [#183](https://github.com/The-AI-Alliance/tapestry/issues/183), not here; this ADR only records that durable `LinkState` does not discharge it.
-- **The sync barrier has no straggler policy.** The Shared-Base Loop as sized here assumes a synchronous FedAvg barrier: the round advances when contributions are in. Nothing in this ADR says what happens when one sovereign node is slow, unreachable, or drops mid-round. With two known members at M0 the answer can be "wait, then rerun by hand", and that is defensible. Two things make it worth naming now rather than at M1:
+  For the initial build-out with two known members a round is cheap enough to abandon and rerun, so this is not a blocker for the first bring-up. It becomes load-bearing as soon as a round costs enough that rerunning it is not the obvious answer. The design belongs in the round-semantics work tracked on [#183](https://github.com/The-AI-Alliance/tapestry/issues/183), not here; this ADR only records that durable `LinkState` does not discharge it.
+- **The sync barrier has no straggler policy.** The Shared-Base Loop as sized here assumes a synchronous FedAvg barrier: the round advances when contributions are in. Nothing in this ADR says what happens when one sovereign node is slow, unreachable, or drops mid-round. With two known members in the initial build-out, the answer can be "wait, then rerun by hand", and that is defensible. Two things make it worth naming now rather than during subsequent build-out phases:
     - The default is a silent one. Flower's `FedAvg` defaults to `min_train_nodes=2` / `min_available_nodes=2`, and where the participating count is not met the round waits indefinitely without emitting a reason, so a lost node presents as a hang rather than an error. Whatever substrate is used, the operator needs a bounded wait and a logged cause.
     - The choice is governance-adjacent, not purely operational. Proceeding without a member's contribution changes who is represented in that round's merged base, so a straggler policy that drops contributions silently would weight participation by network reliability. Under the DG3 and DG5 arguments above, any such policy is a governance-configurable and audited input like admission and weighting, not a coordinator-side timeout constant.
 - **"Mutually-authenticated ingress" is unvalidated in Tapestry, and Flower's version of it is not the AWS reference's version.** Item 5 requires mutual auth per member, and the AWS reference reads that as X.509 mTLS. The Flower WAN spike, the only place the transport has actually been exercised, ran with `--insecure`, so no mutually-authenticated path has been stood up end to end here yet. On the substrate side the shapes differ: Flower ships server-side TLS (`--ssl-ca-certfile`, with `--root-certificates` replacing `--insecure` on the node) plus SuperNode key-based authentication as a *separate* optional layer, which satisfies "mutual auth" through node keys rather than client certificates. Either shape can meet the requirement; they are not drop-in substitutes for each other, and the choice affects what the allow-list is keyed on. One sharp edge for whoever turns it on: a TLS `handshake failed` is one of the few conditions a SuperNode gives up on immediately instead of retrying, so a certificate misconfiguration presents as fast node exits, not as reconnect churn.

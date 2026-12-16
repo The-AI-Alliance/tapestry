@@ -47,10 +47,10 @@ SRC_DIR                  ?= src
 WHICH_TESTS              ?= .
 CLEAN_DIRS               ?=
 
-CONTRIB_DIR              := contrib
-CONTRIB_DIRS             := $(patsubst %/.,%,$(wildcard ${CONTRIB_DIR}/*/.))
-CONTRIB_TARGETS_MKS      := $(foreach dir,${CONTRIB_DIRS},$(wildcard $(dir)/.targets.mk))
-CONTRIB_CUSTOM_MKS       := $(foreach dir,${CONTRIB_DIRS},$(wildcard $(dir)/.custom.mk))
+CONTRIB_DIR              ?= contrib
+CONTRIB_DIRS             ?= $(patsubst %/.,%,$(wildcard ${CONTRIB_DIR}/*/.))
+CONTRIB_TARGETS_MKS      ?= $(foreach dir,${CONTRIB_DIRS},$(wildcard $(dir)/.targets.mk))
+CONTRIB_CUSTOM_MKS       ?= $(foreach dir,${CONTRIB_DIRS},$(wildcard $(dir)/.custom.mk))
 
 # Include all these .target.mk files to bring their targets into scope.
 include ${CONTRIB_TARGETS_MKS}
@@ -195,8 +195,8 @@ ${CODE}make ty-watch${_END}           # Type check the Python code with ${CODE}t
 ${CODE}make before-pr${_END}          # Make ${CODE}format${_END}, ${CODE}lint${_END}, ${CODE}type-check${_END}, and ${CODE}unit-tests${_END} for ${CODE}src${_END}
 ${CODE}${_END}                        # AND every ${CODE}contrib/*${_END} directory. Equivalent to ${CODE}before-pr-top${_END}
 ${CODE}${_END}                        # and ${CODE}before-pr-contrib${_END}. ${RED}DO THIS BEFORE SUBMITTING A PR!${_END}
-${CODE}make before-pr-top${_END}      # Make ${CODE}format${_END}, ${CODE}lint${_END}, ${CODE}type-check${_END}, and ${CODE}unit-tests${_END} for ${CODE}src${_END} only.
-${CODE}make before-pr-contrib${_END}  # Make ${CODE}format${_END}, ${CODE}lint${_END}, ${CODE}type-check${_END}, and ${CODE}unit-tests${_END} for ${CODE}contrib/*${_END}.
+${CODE}make before-pr-top${_END}      # Make the ${CODE}before-pr${_END} targets for the main code only, skipping the ${CODE}contrib/*${_END}.
+${CODE}make before-pr-contrib${_END}  # Make the ${CODE}before-pr${_END} targets for the ${CODE}contrib/*${_END} only.
 
 ${CODE}make before-pr-no-tests${_END} # Everything in ${CODE}before-pr${_END} except ${CODE}unit-tests${_END}.
 ${CODE}make before-pr-top-no-tests${_END}
@@ -207,9 +207,15 @@ ${CODE}${_END}                        # Like ${CODE}before-pr-contrib${_END}, bu
 ${CODE}make run-executables${_END}    # Experimental target that attempts to run all the executables listed by target ${CODE}help-targets${_END}.
 ${CODE}make run-execs${_END}          # Alias for ${CODE}make run-executables${_END}.
 
-For contributed code in "contrib", any of the targets ${CODE}help${_END}, ${CODE}format${_END}, ${CODE}lint${_END}, ${CODE}ruff${_END}, ${CODE}pylint${_END},
+For contributed code in ${CODE}contrib${_END}, any of the targets ${CODE}help${_END}, ${CODE}format${_END}, ${CODE}lint${_END}, ${CODE}ruff${_END}, ${CODE}pylint${_END},
 ${CODE}type-check${_END}, and ${CODE}type-check-watch${_END} can be invoked by prefixing the targets name with
 ${CODE}contrib-${_END}. This will run the corresponding target in all the ${CODE}contrib/*${_END} directories.
+
+If you want to make targets in only ${HIGHLIGHT}ONE ${_END} or more ${CODE}contrib${_END} directories, for example ${CODE}contrib/foo${_END} and
+${CODE}contrib/bar${_END}, use invocations like the following (note the quotes!):
+
+${CODE}make CONTRIB_DIRS="contrib/foo contrib/bar" before-pr-contrib${_END}  # All the ${CODE}before-pr${_END} targets, but only in two dirs.
+${CODE}make CONTRIB_DIRS="contrib/foo contrib/bar" contrib-pylint${_END}     # Just the ${CODE}pylint${_END} target, but only in two dirs.
 
 ${CODE}make contrib-audit${_END}      # Show which contributions have make customization files, etc.
 

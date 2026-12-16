@@ -39,3 +39,7 @@ Out of scope: deciding what data is culturally appropriate, operating infrastruc
 - **Sovereign Alignment:** private preference data and safety preservation.
 - **Infrastructure & Operations:** implementation of controls and monitoring.
 - **Evaluation & Certification:** evidence that security and privacy claims hold.
+
+## See Also...
+
+See also the [AI Shared Responsibility Considerations](../data-governance/ai-shared-responsibility-considerations.md) under [`work-groups/data-governance`](../data-governance/).

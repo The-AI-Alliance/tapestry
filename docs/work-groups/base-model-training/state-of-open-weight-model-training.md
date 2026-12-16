@@ -4,7 +4,7 @@
 | :---------- | :-------------- |
 | Status      | Proposed        |
 | Confidence  | High (5/5)      |
-| Created     | June ??, 2026   |
+| Created     | June 24, 2026   |
 | Last Update | July 31, 2026   |
 
 The purpose of this paper is to determine the datasets and data pipelines that are used to train the top rated open weight large language models (LLM). This will be used as inputs to give options as to the strategic direction the Tapestry training might take.

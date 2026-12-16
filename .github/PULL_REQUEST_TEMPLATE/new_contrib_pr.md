@@ -65,13 +65,9 @@ Include an example of how to use the new function or feature:
 
 ## Ensure that the Quality Checks Pass
 
-PRs with code require the command `make before-pr` to pass. This command runs the following nested `make` command for _each_ contribution, so you should specifically ensure that it runs successfully for your contribution, where `<my_github_user_name>-<feature_name>` is your contribution's name:
+PRs with code require the command `make before-pr` to pass. **Make sure it passes for your PR.** See tips in the section [_Understanding the Code Quality Enforcement Process_](https://github.com/The-AI-Alliance/tapestry/blob/main/contrib/README.md#understanding-the-code-quality-enforcement-process) of the [`contrib/README.md`](https://github.com/The-AI-Alliance/tapestry/blob/main/contrib/README.md) for ways to just run these checks for your contribution, while you are working it.
 
-```makefile
-make SRC_DIR=contrib/<my_github_user_name>-<feature_name> --include-dir=contrib/<my_github_user_name>-<feature_name> format ruff pylint type-check unit-tests
-```
-
-See the details in [`contrib/README.md`](https://github.com/The-AI-Alliance/tapestry/blob/main/contrib/README.md#the-project-wide-make-processes), which also tells you how to disable any of these checks as necessary.
+Also, see the details in [_The Project-wide Make Processes_](https://github.com/The-AI-Alliance/tapestry/blob/main/contrib/README.md#the-project-wide-make-processes) in `contrib/README.md` for instructions on how to disable any of these checks, when necessary. (This is allowed for contributions, although it's not recommended!)
 
 ## Checklist
 
@@ -94,6 +90,7 @@ For documentation contributions, including `docs`:
 
 - [ ] I have followed the existing documentation styles and conventions.
 - [ ] I have included helpful diagrams, screenshots, tables, etc.
+- [ ] When referring to other documentation in this repo, I have followed the _Tips_ in the project's `README` under [Working with the Technical Documentation](https://github.com/The-AI-Alliance/tapestry/tree/main/README.md#working-with-the-technical-documentation).
 
 ### The Tapestry _Microsite_
 

@@ -1,8 +1,20 @@
 # Open Data Spaces Assessment
 
+| Field       | Value                       |
+| :---------- | :-------------------------- |
+| Status      | Preliminary                 |
+| Confidence  | Medium (3/5)                |
+| Created     | September 14, 2026          |
+| Last Update | December 11, 2026           |
+| Versions    | V0.2.0 - December 11, 2026  |
+
 **Status:** Draft Recommendation
 **Date:** September 14, 2026  
 **Related issue:** [#195](https://github.com/The-AI-Alliance/tapestry/issues/195)
+
+## Why Open Data Spaces
+
+[Open Data Spaces (ODS)](https://www.ipa.go.jp/en/digital/opendataspaces/) ([GitHub repo](https://github.com/open-dataspaces)) is an open and scalable foundation for distributed data, built on organizational and national diversity by design. The project was recently adopted by the Linux Foundation.
 
 ## Recommendation
 
