@@ -12,7 +12,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from .evidence import DIGEST_SIZE, Enrolment, Evidence, MeasuredEvent, ReferenceValues
+from .evidence import DIGEST_SIZE, Enrollment, Evidence, MeasuredEvent, ReferenceValues
 from .tpm import MalformedStructure, Quote, parse_attestation_key, parse_quote, parse_signature
 
 BINDING_FORMAT = b"tapestry-attested-manifest/1"
@@ -123,11 +123,11 @@ def _check_event_log(log: tuple[MeasuredEvent, ...], quote: Quote) -> None:
 
 
 def verify_evidence(
-    evidence: Evidence, enrolment: Enrolment, reference: ReferenceValues, nonce: bytes, manifest: bytes
+    evidence: Evidence, enrollment: Enrollment, reference: ReferenceValues, nonce: bytes, manifest: bytes
 ) -> Report:
     """Check evidence from a node against what the verifier already holds.
 
-    ``enrolment``, ``reference`` and ``nonce`` come from the verifier, never from
+    ``enrollment``, ``reference`` and ``nonce`` come from the verifier, never from
     the node. A problem in one of them raises, because it is not a statement
     about the node. Use each nonce once: this function keeps no state, so it
     cannot notice the same evidence presented twice under one nonce.
@@ -135,11 +135,11 @@ def verify_evidence(
     Checks stop at the first failure, because later ones would read data that
     the failed check was there to protect.
     """
-    key = parse_attestation_key(enrolment.ak_public)
+    key = parse_attestation_key(enrollment.ak_public)
     expected_binding = binding(nonce, manifest)
     try:
-        if evidence.node_id != enrolment.node_id:
-            message = f"evidence is from {evidence.node_id!r}, not {enrolment.node_id!r}"
+        if evidence.node_id != enrollment.node_id:
+            message = f"evidence is from {evidence.node_id!r}, not {enrollment.node_id!r}"
             raise _Rejected(FindingCode.NODE_MISMATCH, message)
         quote = _check_quote(evidence, key.public_key, expected_binding)
         if quote.pcrs != reference.pcrs:

@@ -96,7 +96,7 @@ tpm2_flushcontext session.ctx
 flush
 # Auditor: record the keys only if it did.
 cmp secret recovered
-cat >"$out/enrolment.json" <<JSON
+cat >"$out/enrollment.json" <<JSON
 {
   "node_id": "$node_id",
   "site": "Example site, rack 4",

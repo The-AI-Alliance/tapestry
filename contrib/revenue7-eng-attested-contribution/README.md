@@ -1,8 +1,8 @@
-# Attested contribution
+# Attested Contribution
 
 A runnable example for the minimum proposed under the attestation question in
 [`infrastructure-requirements.md`](../../docs/work-groups/infrastructure-operations/infrastructure-requirements.md#open-decisions)
-and for SR-1 in the [PRD](../../docs/strategic-plan/PRD.md): a TPM 2.0 quote
+and for SR-1 in the [PRD](../../docs/strategic-plan/PRD.md): a TPM 2.0 ([_Trusted Platform Module_](https://www.systutorials.com/understanding-tpm-2-0-and-platform-configuration-registers-pcrs/)) quote
 with a verifier-supplied nonce, an event log that anyone can replay against
 published reference values, and a model-update manifest bound to the quote.
 
@@ -20,7 +20,7 @@ machine, and in which measured state**, the manifest was presented.
 ## What it checks
 
 `verify_evidence` takes the evidence a node sent, plus what the verifier
-already holds: the node's enrolment, the reference values, the nonce and the
+already holds: the node's enrollment, the reference values, the nonce and the
 manifest. It stops at the first failure.
 
 | Check | Finding code |
@@ -29,7 +29,7 @@ manifest. It stops at the first failure.
 | The quote and signature are structures this example supports | `malformed-evidence` |
 | The enrolled attestation key signed the quote | `signature-invalid` |
 | The quote covers this nonce and this manifest | `binding-mismatch` |
-| The quote covers exactly the PCRs the reference needs | `pcr-selection-mismatch` |
+| The quote covers exactly the PCRs (_Platform Configuration Registers_) the reference needs | `pcr-selection-mismatch` |
 | The event log replays to the quoted PCR values | `event-log-mismatch` |
 | The log matches the published reference values | `reference-mismatch` |
 
@@ -87,7 +87,7 @@ uv run python contrib/revenue7-eng-attested-contribution/run.py --fixtures /tmp/
 ```
 
 The script needs `swtpm`, `tpm2-tools` and `python3`, listens on localhost only,
-and never touches a hardware TPM. It also shows the enrolment step: the auditor
+and never touches a hardware TPM. It also shows the enrollment step: the auditor
 encrypts a secret to the endorsement key for one attestation key, and records
 that key only if the TPM recovers the secret.
 
@@ -100,7 +100,7 @@ contrib/revenue7-eng-attested-contribution/
 ├── run.py                       # demo: one accepted case, five rejected
 ├── attested_contribution/
 │   ├── verifier.py              # verify_evidence, binding, replay
-│   ├── evidence.py              # enrolment, reference values, evidence
+│   ├── evidence.py              # enrollment, reference values, evidence
 │   └── tpm.py                   # parsers for the TPM structures used
 ├── collect/collect.sh           # records fixtures/ from a software TPM
 ├── fixtures/                    # recorded evidence, no private keys
@@ -112,7 +112,7 @@ contrib/revenue7-eng-attested-contribution/
 
 ## What an accepted result does not say
 
-- **Not where the machine is.** The enrolment records a site once. A machine
+- **Not where the machine is.** The enrollment records a site once. A machine
   moved later still passes. SR-1 covers this with relocation controls.
 - **Not that the machine computed the update.** The quote shows that an enrolled
   machine in the approved state presented this manifest. Linking it to the
@@ -139,7 +139,7 @@ contrib/revenue7-eng-attested-contribution/
 - The endorsement key is trusted because an auditor recorded it on site. Its
   manufacturer certificate is not checked.
 - The verifier must use each nonce once. `verify_evidence` keeps no state.
-- Distributing and revoking enrolments, and carrying evidence in the
+- Distributing and revoking enrollments, and carrying evidence in the
   contribution message, are out of scope.
 
 ## License

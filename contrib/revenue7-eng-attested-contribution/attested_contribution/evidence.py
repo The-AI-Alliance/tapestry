@@ -37,7 +37,7 @@ class MeasuredEvent:
 
 
 @dataclass(frozen=True)
-class Enrolment:
+class Enrollment:
     """What an auditor records about a node during the inspection at its site.
 
     ``ak_public`` goes in only after the TPM holding ``ek_name`` has proved, by
@@ -50,8 +50,8 @@ class Enrolment:
     ak_public: bytes
 
     @classmethod
-    def load(cls, path: Path) -> Enrolment:
-        """Read an enrolment record."""
+    def load(cls, path: Path) -> Enrollment:
+        """Read an enrollment record."""
         data = json.loads(path.read_text(encoding="utf-8"))
         return cls(
             node_id=data["node_id"],

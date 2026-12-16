@@ -27,7 +27,7 @@ def test_valid_evidence_is_accepted() -> None:
 
 
 def test_other_node_is_rejected() -> None:
-    """Evidence is checked only against its own node's enrolment."""
+    """Evidence is checked only against its own node's enrollment."""
     assert codes(replace(evidence(), node_id="node-b")) == [FindingCode.NODE_MISMATCH]
 
 
@@ -125,10 +125,10 @@ def test_additional_event_is_rejected() -> None:
     [AK_REQUIRED & ~ATTR_RESTRICTED, AK_REQUIRED & ~ATTR_FIXED_TPM, AK_REQUIRED | ATTR_DECRYPT],
 )
 def test_key_that_could_sign_a_forged_quote_is_refused(attributes: int) -> None:
-    """An enrolled key without these properties raises: the enrolment is wrong, not the node."""
-    enrolment = replace(ENROLMENT, ak_public=public_area(attributes=attributes))
+    """An enrolled key without these properties raises: the enrollment is wrong, not the node."""
+    enrollment = replace(ENROLMENT, ak_public=public_area(attributes=attributes))
     with pytest.raises(MalformedStructure, match="attributes"):
-        verify_evidence(evidence(), enrolment, REFERENCE, NONCE, MANIFEST)
+        verify_evidence(evidence(), enrollment, REFERENCE, NONCE, MANIFEST)
 
 
 def test_empty_reference_is_refused() -> None:

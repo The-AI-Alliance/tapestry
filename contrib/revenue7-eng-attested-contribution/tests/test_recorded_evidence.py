@@ -6,7 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from attested_contribution import Enrolment, Evidence, FindingCode, ReferenceValues, verify_evidence
+from attested_contribution import Enrollment, Evidence, FindingCode, ReferenceValues, verify_evidence
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -23,7 +23,7 @@ def test_recorded_evidence(name: str, expected: list[FindingCode]) -> None:
     """A TPM's own output is read correctly, in each of the three states."""
     report = verify_evidence(
         Evidence.load(FIXTURES / name),
-        Enrolment.load(FIXTURES / "enrolment.json"),
+        Enrollment.load(FIXTURES / "enrollment.json"),
         ReferenceValues.load(FIXTURES / "reference.json"),
         bytes.fromhex((FIXTURES / "nonce.hex").read_text(encoding="utf-8")),
         (FIXTURES / "manifest.json").read_bytes(),
@@ -37,7 +37,7 @@ def test_approved_log_does_not_hide_another_state() -> None:
     changed = replace(Evidence.load(FIXTURES / "evidence-open-egress.json"), event_log=good.event_log)
     report = verify_evidence(
         changed,
-        Enrolment.load(FIXTURES / "enrolment.json"),
+        Enrollment.load(FIXTURES / "enrollment.json"),
         ReferenceValues.load(FIXTURES / "reference.json"),
         bytes.fromhex((FIXTURES / "nonce.hex").read_text(encoding="utf-8")),
         (FIXTURES / "manifest.json").read_bytes(),

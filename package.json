@@ -8,7 +8,9 @@
   },
   "overrides": {
     "adm-zip": "^0.6.0",
-    "tar": "^8.1.0"
+    "@informalsystems/quint": {
+      "tar": "^8.1.0"
+    }
   },
   "allowScripts": {
     "protobufjs@7.6.6": true

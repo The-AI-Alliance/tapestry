@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 # pylint: disable=wrong-import-position
-from attested_contribution import Enrolment, Evidence, ReferenceValues, Report, verify_evidence
+from attested_contribution import Enrollment, Evidence, ReferenceValues, Report, verify_evidence
 
 
 def show(title: str, report: Report) -> None:
@@ -24,7 +24,7 @@ def show(title: str, report: Report) -> None:
 
 def check_all(fixtures: Path) -> bool:
     """Verify every case and return whether each ended as it should."""
-    enrolment = Enrolment.load(fixtures / "enrolment.json")
+    enrollment = Enrollment.load(fixtures / "enrollment.json")
     reference = ReferenceValues.load(fixtures / "reference.json")
     nonce = bytes.fromhex((fixtures / "nonce.hex").read_text(encoding="utf-8"))
     manifest = (fixtures / "manifest.json").read_bytes()
@@ -42,7 +42,7 @@ def check_all(fixtures: Path) -> bool:
         ("that node, sending the approved event log", replace(open_egress, event_log=good.event_log), nonce, manifest),
         ("node leaves the egress policy out of the quote", partial, nonce, manifest),
     ):
-        report = verify_evidence(evidence, enrolment, reference, case_nonce, case_manifest)
+        report = verify_evidence(evidence, enrollment, reference, case_nonce, case_manifest)
         show(title, report)
         # Only the first case is genuine.
         as_expected = as_expected and report.accepted == title.startswith("approved")

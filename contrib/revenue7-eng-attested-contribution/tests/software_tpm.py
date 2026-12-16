@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Sequence
 
-from attested_contribution import Enrolment, Evidence, MeasuredEvent, ReferenceValues, binding
+from attested_contribution import Enrollment, Evidence, MeasuredEvent, ReferenceValues, binding
 from attested_contribution.tpm import AK_REQUIRED, TPM_GENERATED_VALUE, TPM_ST_ATTEST_QUOTE
 from attested_contribution.verifier import replay
 from cryptography.hazmat.primitives import hashes
@@ -48,7 +48,7 @@ def public_area(key: ec.EllipticCurvePrivateKey = KEY, attributes: int = AK_REQU
     return sized(fixed + scheme + sized(point.x.to_bytes(32, "big")) + sized(point.y.to_bytes(32, "big")))
 
 
-ENROLMENT = Enrolment(node_id="node-a", site="test site", ek_name=b"", ak_public=public_area())
+ENROLMENT = Enrollment(node_id="node-a", site="test site", ek_name=b"", ak_public=public_area())
 
 
 def attest(
