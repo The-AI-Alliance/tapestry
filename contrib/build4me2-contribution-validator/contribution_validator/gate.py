@@ -65,6 +65,7 @@ def cap_floor(max_node_weight: float) -> int:
     boundary.
     """
     nodes = max(1, math.ceil(1.0 / max_node_weight))
+    # TODO: It appears that the following while loop does nothing! Verify...
     while nodes > 1 and 1.0 / (nodes - 1) <= max_node_weight:
         nodes -= 1
     return nodes
@@ -197,6 +198,11 @@ class ValidatingConsortiumCoordinator(ConsortiumCoordinator):
                     f"member_keys must number at least {required} to honour "
                     f"max_node_weight={self.contribution_policy.max_node_weight}"
                 )
+            if self.min_admitted_nodes > len(self.member_keys):
+                raise ValueError(
+                    f"min_admitted_nodes ({self.min_admitted_nodes}) must be <="
+                    f"len(member_keys) ({len(self.member_keys)})"
+                )
 
     def _record(self, summary: GateRoundSummary) -> None:
         """Keep the summary as ``last_summary`` and append it to ``summary_path``, if set.
@@ -221,7 +227,7 @@ class ValidatingConsortiumCoordinator(ConsortiumCoordinator):
         ]
         if self.min_admitted_fraction is not None:
             member_count = len(self.member_keys or {})
-            required = math.ceil(self.min_admitted_fraction * member_count)
+            required = math.ceil(round(self.min_admitted_fraction * member_count, 9))
             terms.append(QuorumTerm(QuorumTermName.MIN_ADMITTED_FRACTION, required, weighted_count >= required))
         cap = cap_floor(self.contribution_policy.max_node_weight)
         terms.append(QuorumTerm(QuorumTermName.MAX_NODE_WEIGHT, cap, weighted_count >= cap))
