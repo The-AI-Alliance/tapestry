@@ -90,6 +90,7 @@ For documentation contributions, including `docs`:
 
 - [ ] I have followed the existing documentation styles and conventions.
 - [ ] I have included helpful diagrams, screenshots, tables, etc.
+- [ ] When referring to other documentation in this repo, I have followed the _Tips_ in the project's `README` under [Working with the Technical Documentation](https://github.com/The-AI-Alliance/tapestry/tree/main/README.md#working-with-the-technical-documentation).
 
 ### The Tapestry _Microsite_
 

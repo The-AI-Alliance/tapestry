@@ -34,6 +34,7 @@ We follow normal _GitOps_ practices (see the top-level [`CONTRIBUTING.md`](../CO
    - `contrib/acme-labs-federated-tuning/`
 3. **Add your contents** to that subdirectory. The details are described in the next section. At minimum include:
    - A short `README.md` describing the idea, motivation, status, and how to use or evaluate it.
+       - You are encouraged to link to other documentation in the repo, such as under the [`docs`](../docs) directory. When you do so, follow the _Tips_ in [Working with the Technical Documentation](../README.md#working-with-the-technical-documentation) in the repo's top-level [`README.md`](../README.md).
    - A `LICENSE` (or `LICENSE` reference) covering the contents — see [Licensing](#licensing) below.
 4. **Check the reviewer checklist** below before opening the pull request.
 5. **Open a Pull Request.** Keep each PR focused on a single contribution. Use the PR description to explain what you're proposing and what feedback you're looking for.

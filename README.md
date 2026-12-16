@@ -59,6 +59,14 @@ The technical documentation lives under [**`docs`**](docs/README.md). This is wh
 
 For repo layout, conventions, and where to find implementation code, see [**`AGENTS.md`**](AGENTS.md).
 
+> [!TIP]
+> If you create PRs for this documentation, please do the following:
+> 1. Copy an existing file as a template when creating a new file, especially for including the "metadata" table at the top, which includes the status, dates created and last updated, etc.
+> 2. Please do reference other docs in this repo, but follow the next guidelines to ensure that the links are as permanent as possible, i.e., to avoid referring to "ephemeral" content.
+>     * Use absolute or relative links, and when referring to particular sections, use the corresponding anchor tag. For example, if you are editing `docs/work-groups/data-governance/README.md` and you add a link to the **Requirements** section of `docs/work-groups/base-model-training/base-model-selection.md`, write the link as `../base-model-training/base-model-selection.md#requirements` (relative link) or `https://github.com/The-AI-Alliance/tapestry/blob/main/docs/work-groups/base-model-training/base-model-selection.md#requirements` (absolute link).
+>     * Don't use line number references, e.g., `...#L12-L14`, which don't actually work and are also fragile.
+>     * Don't use links to particular commits, e.g., `https://github.com/The-AI-Alliance/tapestry/blob/<some_long_UUID>/docs/work-groups/base-model-training/base-model-selection.md#requirements`. Just use `main` instead of the `UUID` (even if the file doesn't exist yet on `main`, because it is in your PR!).
+
 <a id="development-anchor"></a>
 
 ## Setting Up for Development
