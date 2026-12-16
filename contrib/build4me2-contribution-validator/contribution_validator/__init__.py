@@ -16,7 +16,7 @@ from .fingerprint import (
     fingerprint_state,
     with_base_fingerprint,
 )
-from .gate import GateRoundSummary, ValidatingConsortiumCoordinator, read_round_summaries
+from .gate import GateRoundSummary, QuorumTerm, ValidatingConsortiumCoordinator, read_round_summaries
 from .limits import DtypePolicy, FingerprintPolicy, ValidationLimits
 from .manifest import (
     ContributionManifest,
@@ -38,6 +38,7 @@ __all__ = [
     "FingerprintingNode",
     "GateRoundSummary",
     "GlobalUpdateStats",
+    "QuorumTerm",
     "SignedContribution",
     "SigningNode",
     "StaleBaseNode",

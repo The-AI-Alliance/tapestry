@@ -176,7 +176,9 @@ refuses to run with a roster, because a raw state has no manifest.
 
 A signature proves who made a claim, not that the claim is true. A member that
 trains from the wrong base and signs the correct digest is still admitted, but
-the false claim now carries its signature. The roster is trusted as given.
+the false claim now carries its signature. The roster is trusted as given, and
+it is also the declared membership the quorum fraction is measured against (see
+[Using it from code](#using-it-from-code)).
 
 ## Layout
 
@@ -269,13 +271,26 @@ the contribution policy and outer merge. Rejected nodes appear in
 `last_summary` keeps the two apart along with every per-node report for the
 round just run.
 
-The gate also takes `min_admitted_nodes`, a quorum. Validation rejections
-shrink the set the contribution policy weights, and the policy's
-`max_node_weight` cap is renormalised over that set, so with the default of one
-a lone surviving node would receive the full weight. Set the quorum to the
-smallest number of nodes you are willing to let move the shared base; when
-fewer survive, the round leaves the base untouched and the summary records
-`quorum_met=False`.
+The gate also takes a quorum. It counts the nodes that end up with weight, not
+the nodes that pass validation: the policy's `quality_floor` can still drop a
+node afterwards, and `max_node_weight` is renormalised over whatever remains, so
+a validation-only count would let a few survivors carry the round.
+
+Three terms set the effective quorum, and the round proceeds only when at least
+that many nodes receive weight:
+
+- `min_admitted_nodes` (default 1) — the absolute floor.
+- `min_admitted_fraction` — `ceil(fraction × len(member_keys))`. It is measured
+  against the declared membership, so members who do not submit still count in
+  the denominator, and it requires a `member_keys` roster.
+- the floor implied by `max_node_weight` — a cap of 34% needs at least three
+  nodes, because weights sum to one and two nodes always split 50/50.
+
+A fraction without a roster, a fraction outside `(0, 1]`, and a roster too small
+to satisfy the cap all raise when the coordinator is built. When the quorum is
+not met the round leaves the base untouched, `quorum_met=False`, and the summary
+records the membership, the weighted nodes, every quorum term, and the policy
+settings, so a skipped round can be explained from the file alone.
 
 Each `node_id` may send one contribution per round. When several arrive under
 the same id, none of them is admitted or counted toward the quorum, because the
@@ -327,6 +342,15 @@ If the validator is promoted, the same logic is a few lines inside
   the quorum blocks a lone survivor, and when every node is rejected the shared
   base does not change. Several contributions under one `node_id` are all
   rejected and never count twice toward the quorum.
+- The quorum counts nodes that receive weight, not validation survivors, so a
+  round that meets it at validation and falls short after the quality floor is
+  skipped. The cap floor dominates a 50% share of four members at a 34% cap, a
+  configured cap adds an implicit floor even with no roster or fraction, and
+  equal weighting gets the same floor.
+- A fraction without `member_keys`, a fraction outside `(0, 1]`, and a roster
+  too small for the cap all raise when the coordinator is built.
+- Each summary line records the membership, the weighted nodes, the quorum
+  terms, and the policy settings, and round-trips through strict JSON.
 - With well-formed contributions the gated coordinator matches the plain one exactly.
 - The gate keeps only the latest summary in memory, appends every round to the
   summary file as strict JSON that reads back in order, and when that write
@@ -369,8 +393,14 @@ If the validator is promoted, the same logic is a few lines inside
   tensor that reports a different device, not with an actual second device.
   The existing outer merge does no device moves of its own, so a mismatch
   would otherwise fail inside aggregation.
-- The quorum is a count, not a share of declared members. A policy that knows
-  the consortium roster could express "at least half of the members" instead.
+- The cap is honoured to floating-point tolerance. At exactly the cap floor the
+  policy's final rescale can put a weight one ulp over the cap, which is why
+  weight assertions use a tolerance. The core `ContributionPolicy` still returns
+  over-cap weights when it cannot honour the cap, and ignores the cap under
+  `weighting="equal"`; the gate's floor stops such a round from starting, but
+  direct callers of the policy are unaffected.
+- Membership is a roster of signing keys, so a member is a node with an Ed25519
+  key. A member operating several nodes counts each node separately.
 - Without `summary_path` the gate keeps no history: each round's summary
   replaces the previous one. The file is plain JSON Lines with no rotation or
   locking, so one file should belong to one coordinator.
