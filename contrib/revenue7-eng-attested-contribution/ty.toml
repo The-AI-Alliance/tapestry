@@ -1,0 +1,3 @@
+# Lets ty resolve the package and the test helper when checking from this directory.
+[environment]
+extra-paths = [".", "tests"]
