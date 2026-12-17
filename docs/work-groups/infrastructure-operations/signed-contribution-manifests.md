@@ -7,7 +7,9 @@
 | Created     | November 25, 2026         |
 | Last Update | November 25, 2026         |
 
-This note records the design of signed contribution manifests, added to the contribution validator in [#344](https://github.com/The-AI-Alliance/tapestry/pull/344) for issue [#273](https://github.com/The-AI-Alliance/tapestry/issues/273). It covers one part of the model-update validation in [Infrastructure Requirements](infrastructure-requirements.md#model-update-validation): "trusted hash, authenticated provenance, submitter identity, and signatures where appropriate." For the API, the finding codes, and how to run it, see the [validator README](../../../contrib/build4me2-contribution-validator/README.md#signed-manifests).
+This note records the design of signed contribution manifests, added to the contribution validator in [#344](https://github.com/The-AI-Alliance/tapestry/pull/344) for issue [#273](https://github.com/The-AI-Alliance/tapestry/issues/273). It covers one part of the model-update validation in [Infrastructure Requirements](infrastructure-requirements.md#model-update-validation): "trusted hash, authenticated provenance, submitter identity, and signatures where appropriate." For the initial implementation, i.e., the finding codes and how to run it, see the `build4me2-contribution-validator` [README](../../../contrib/build4me2-contribution-validator/README.md#signed-manifests).
+
+See also [Inter-node message protocol](notes-inter-node-message-protocol.md) for more general notes on the messaging protocol.
 
 ## Why
 
