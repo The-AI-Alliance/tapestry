@@ -65,7 +65,6 @@ def cap_floor(max_node_weight: float) -> int:
     boundary.
     """
     nodes = max(1, math.ceil(1.0 / max_node_weight))
-    # TODO: It appears that the following while loop does nothing! Verify...
     while nodes > 1 and 1.0 / (nodes - 1) <= max_node_weight:
         nodes -= 1
     return nodes
