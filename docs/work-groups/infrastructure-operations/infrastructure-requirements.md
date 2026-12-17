@@ -8,8 +8,6 @@
 | Created     | June 27, 2026   |
 | Last Update | July 31, 2026   |
 
-Status: draft requirements.
-
 This note supports issue [#26](https://github.com/The-AI-Alliance/tapestry/issues/26) by defining an initial infrastructure requirement set for heterogeneous compute, governed data movement, observability, and model-update integrity. It is intended to guide early data-management, training, tuning, and evaluation work without choosing a specific cloud, scheduler, or accelerator stack.
 
 ## Scope
