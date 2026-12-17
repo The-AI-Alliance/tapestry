@@ -16,6 +16,7 @@ import os
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+from enum import Enum
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +38,7 @@ from .manifest import member_key_roster
 from .validator import ContributionValidator
 
 
-class QuorumTermName:  # pylint: disable=too-few-public-methods
+class QuorumTermName(str, Enum):
     """Stable identifiers for the terms that can set the admission quorum."""
 
     MIN_ADMITTED_NODES = "min_admitted_nodes"
@@ -49,7 +50,7 @@ class QuorumTermName:  # pylint: disable=too-few-public-methods
 class QuorumTerm:
     """One term of the effective admission quorum."""
 
-    name: str
+    name: QuorumTermName
     required: int
     met: bool
 
@@ -65,6 +66,7 @@ def cap_floor(max_node_weight: float) -> int:
     boundary.
     """
     nodes = max(1, math.ceil(1.0 / max_node_weight))
+    # Step down: ceil(1 / max_node_weight) can overshoot on floating point.
     while nodes > 1 and 1.0 / (nodes - 1) <= max_node_weight:
         nodes -= 1
     return nodes
@@ -112,7 +114,7 @@ class GateRoundSummary:  # pylint: disable=too-many-instance-attributes
             "members": list(self.members) if self.members is not None else None,
             "effective_quorum": self.effective_quorum,
             "quorum_terms": [
-                {"name": term.name, "required": term.required, "met": term.met} for term in self.quorum_terms
+                {"name": term.name.value, "required": term.required, "met": term.met} for term in self.quorum_terms
             ],
             "quorum_met": self.quorum_met,
             "min_admitted_nodes": self.min_admitted_nodes,

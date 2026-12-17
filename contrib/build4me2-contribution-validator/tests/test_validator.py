@@ -22,6 +22,7 @@ from contribution_validator import (
     ContributionValidator,
     DtypePolicy,
     FindingCode,
+    QuorumTermName,
     SigningNode,
     ValidatingConsortiumCoordinator,
     ValidationLimits,
@@ -1096,11 +1097,32 @@ def test_gate_quorum_includes_cap_floor() -> None:
 
 @pytest.mark.parametrize(
     ("max_node_weight", "expected"),
-    [(1.0, 1), (0.5, 2), (0.34, 3), (0.3, 4), (1 / 49, 49)],
+    [(1.0, 1), (0.5, 2), (0.34, 3), (0.3, 4)],
 )
 def test_cap_floor_is_float_safe(max_node_weight: float, expected: int) -> None:
-    """The cap floor steps down past a reciprocal that floating point rounds up."""
+    """The cap floor is the smallest node count that can satisfy the cap."""
     assert cap_floor(max_node_weight) == expected
+
+
+def test_cap_floor_steps_down_when_the_reciprocal_rounds_up() -> None:
+    """ceil(1 / (1/49)) is 50, but 49 nodes satisfy the cap, so the step-down matters."""
+    assert math.ceil(1 / (1 / 49)) == 50
+    assert cap_floor(1 / 49) == 49
+
+
+def test_gate_fraction_term_rounds_before_ceiling() -> None:
+    """A 28% quorum of 25 members asks for 7, not 8 (0.28 * 25 is 7.000000000000001)."""
+    torch.manual_seed(25)
+    keys = _roster(*(f"member-{index}" for index in range(25)))
+    roster = {node_id: key.public_key() for node_id, key in keys.items()}
+    coordinator = ValidatingConsortiumCoordinator(_model(), member_keys=roster, min_admitted_fraction=0.28)
+
+    coordinator.run_round([_signing_node("member-0", 0, keys["member-0"])])
+
+    term = next(
+        term for term in _summary(coordinator).quorum_terms if term.name == QuorumTermName.MIN_ADMITTED_FRACTION
+    )
+    assert term.required == 7
 
 
 def test_gate_rejects_invalid_quorum_configuration() -> None:
@@ -1117,6 +1139,8 @@ def test_gate_rejects_invalid_quorum_configuration() -> None:
         ValidatingConsortiumCoordinator(_model(), member_keys=roster, min_admitted_fraction=1.1)
     with pytest.raises(ValueError):
         ValidatingConsortiumCoordinator(_model(), contribution_policy=policy, member_keys=roster)
+    with pytest.raises(ValueError):
+        ValidatingConsortiumCoordinator(_model(), member_keys=roster, min_admitted_nodes=3)
 
 
 def test_gate_summary_records_quorum_provenance() -> None:
