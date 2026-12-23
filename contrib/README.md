@@ -18,6 +18,7 @@ Think of `contrib/` as the front porch. Promising contributions may later be pro
 | [`nguyennm1024-sociocultural-alignment`](nguyennm1024-sociocultural-alignment/README.md) | [@nguyennm1024](https://github.com/nguyennm1024) | Speculative | LoRA + consortium learning + Inglehart–Welzel evaluation for sovereign cultural alignment (Vietnamese case study) |
 | [`oli-sovereign-eval-evidence`](oli-sovereign-eval-evidence/README.md) | [@welttowelt](https://github.com/welttowelt) | Speculative | Evidence layer connecting cultural-alignment evaluation, data sovereignty, and certification claims |
 | [`revenue7-eng-attested-contribution`](revenue7-eng-attested-contribution/README.md) | [@revenue7-eng](https://github.com/revenue7-eng) | Speculative | Verifies a TPM 2.0 quote that ties a contribution manifest to an enrolled node in an approved measured state |
+| [`Sanket-builds-lm-eval-adapter`](Sanket-builds-lm-eval-adapter/README.md) | [@Sanket-builds](https://github.com/Sanket-builds) | Speculative | Imports explicitly mapped lm-evaluation-harness scores into Tapestry evaluation bundles and checks them with the existing release gate |
 
 Statuses are `Speculative`, `Candidate`, or `Promoted` — see
 [State the Readiness Level](#state-the-readiness-level) and
