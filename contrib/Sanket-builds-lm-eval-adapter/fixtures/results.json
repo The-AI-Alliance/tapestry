@@ -1,0 +1,32 @@
+{
+  "results": {
+    "fixture_capability": {
+      "alias": "fixture_capability",
+      "acc,none": 0.75,
+      "acc_stderr,none": 0.04,
+      "acc_norm,none": 0.8
+    }
+  },
+  "configs": {
+    "fixture_capability": {
+      "task": "fixture_capability",
+      "dataset_path": "fixture-only",
+      "dataset_name": null,
+      "doc_to_text": "{{question}}",
+      "doc_to_target": "answer",
+      "output_type": "multiple_choice",
+      "num_fewshot": 0
+    }
+  },
+  "versions": {"fixture_capability": 1},
+  "n-shot": {"fixture_capability": 0},
+  "config": {
+    "model": "hf",
+    "model_args": "pretrained=fixture/tiny-model,revision=revision-1",
+    "limit": null,
+    "random_seed": 0,
+    "batch_size": 1
+  },
+  "lm_eval_version": "synthetic-fixture",
+  "git_hash": "synthetic-workspace-revision"
+}

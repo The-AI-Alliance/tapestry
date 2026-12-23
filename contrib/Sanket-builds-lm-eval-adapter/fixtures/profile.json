@@ -1,0 +1,38 @@
+{
+  "schema_version": "lm-eval-adapter/v1",
+  "runner_version": "synthetic-fixture",
+  "run_git_hash": "synthetic-workspace-revision",
+  "model_artifact_id": "fixture://tiny-model/revision-1",
+  "expected_config": {
+    "model": "hf",
+    "model_args": "pretrained=fixture/tiny-model,revision=revision-1",
+    "limit": null,
+    "random_seed": 0
+  },
+  "benchmarks": [
+    {
+      "benchmark_id": "capability-smoke",
+      "name": "Synthetic capability smoke",
+      "kind": "capability",
+      "metric": "acc",
+      "threshold": 0.6,
+      "higher_is_better": true,
+      "required": true,
+      "task": "fixture_capability",
+      "metric_key": "acc,none",
+      "task_version": "1",
+      "dataset_revision": "synthetic-v1",
+      "prompt_template": "synthetic-question-v1",
+      "few_shot_count": 0,
+      "expected_task_config": {
+        "task": "fixture_capability",
+        "dataset_path": "fixture-only",
+        "dataset_name": null,
+        "doc_to_text": "{{question}}",
+        "doc_to_target": "answer",
+        "output_type": "multiple_choice",
+        "num_fewshot": 0
+      }
+    }
+  ]
+}
