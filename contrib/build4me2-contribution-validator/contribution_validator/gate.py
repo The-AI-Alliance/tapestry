@@ -13,7 +13,6 @@ from __future__ import annotations
 import json
 import math
 import os
-from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import Enum
@@ -36,6 +35,17 @@ from .findings import ContributionValidationReport, FindingCode, ValidationFindi
 from .limits import ValidationLimits
 from .manifest import member_key_roster
 from .validator import ContributionValidator
+
+# A copy with any of these findings carries no manifest its sender signed for
+# this round, so anyone may have sent it: a forger, or a replay of an old one.
+_NOT_SIGNED_FOR_THIS_ROUND = frozenset(
+    {
+        FindingCode.MANIFEST_MISSING,
+        FindingCode.MANIFEST_SIGNER_UNKNOWN,
+        FindingCode.MANIFEST_SIGNATURE_INVALID,
+        FindingCode.MANIFEST_MISMATCH,
+    }
+)
 
 
 class QuorumTermName(str, Enum):
@@ -164,8 +174,10 @@ class ValidatingConsortiumCoordinator(ConsortiumCoordinator):
     Each ``node_id`` may send one contribution per round. When several arrive
     under the same id, none of them is admitted: the gate cannot tell which
     one the node meant, and counting each would let one node meet the quorum
-    alone. The summary keeps one report per id, for the first contribution,
-    with a ``duplicate-node-id`` finding.
+    alone. The summary keeps one report per id, for the first copy that
+    counts, with a ``duplicate-node-id`` finding. With ``member_keys``, a copy
+    without a manifest signed for this round is not counted when another copy
+    has one, so a sender without the node's key cannot get it rejected.
     """
 
     def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
@@ -249,8 +261,7 @@ class ValidatingConsortiumCoordinator(ConsortiumCoordinator):
             self.sovereign_artifacts[result.artifact.node_id] = result.artifact
 
         contributions = [result.contribution for result in cycle_results]
-        reports = _validate_once_per_node(validator, contributions)
-        admitted = [contribution for contribution in contributions if reports[contribution.node_id].accepted]
+        reports, admitted = _admit_one_per_node(validator, contributions)
 
         weights = self.contribution_policy.weights(
             {contribution.node_id: contribution.quality_score for contribution in admitted}
@@ -303,23 +314,34 @@ class ValidatingConsortiumCoordinator(ConsortiumCoordinator):
         )
 
 
-def _validate_once_per_node(
+def _admit_one_per_node(
     validator: ContributionValidator, contributions: Sequence[SovereignContribution]
-) -> dict[str, ContributionValidationReport]:
-    """Validate each node's first contribution, and reject every node that sent more than one."""
-    counts = Counter(contribution.node_id for contribution in contributions)
-    reports: dict[str, ContributionValidationReport] = {}
+) -> tuple[dict[str, ContributionValidationReport], list[SovereignContribution]]:
+    """Return one report per node and the contributions admitted, at most one per node.
+
+    With ``member_keys``, a copy without a manifest signed for this round does
+    not count as the node's when another copy has one. Without ``member_keys``
+    no copy can be told apart and every copy counts. When more than one copy
+    counts, none is admitted.
+    """
+    copies: dict[str, list[tuple[SovereignContribution, ContributionValidationReport]]] = {}
     for contribution in contributions:
-        if contribution.node_id in reports:
-            continue
-        report = validator.validate(contribution)
-        count = counts[contribution.node_id]
-        if count > 1:
+        copies.setdefault(contribution.node_id, []).append((contribution, validator.validate(contribution)))
+
+    reports: dict[str, ContributionValidationReport] = {}
+    admitted: list[SovereignContribution] = []
+    for node_id, node_copies in copies.items():
+        attributable = [copy for copy in node_copies if _NOT_SIGNED_FOR_THIS_ROUND.isdisjoint(copy[1].finding_codes)]
+        counted = attributable or node_copies
+        contribution, report = counted[0]
+        if len(counted) > 1:
             duplicate = ValidationFinding(
                 code=FindingCode.DUPLICATE_NODE_ID,
-                message=f"node {contribution.node_id!r} sent {count} contributions this round; none is admitted",
-                details={"node_id": contribution.node_id, "count": count},
+                message=f"node {node_id!r} sent {len(counted)} contributions this round; none is admitted",
+                details={"node_id": node_id, "count": len(counted)},
             )
             report = replace(report, accepted=False, findings=(duplicate, *report.findings))
-        reports[contribution.node_id] = report
-    return reports
+        reports[node_id] = report
+        if report.accepted:
+            admitted.append(contribution)
+    return reports, admitted
