@@ -76,7 +76,7 @@ The current code implementation is intentionally narrow and aligns most directly
 - Sovereign participant node cycle: [`src/tapestry/training/consortium/node.py`](../src/tapestry/training/consortium/node.py)
 - Contribution weighting and anti-capture floor/cap mechanics: [`src/tapestry/training/consortium/policy.py`](../src/tapestry/training/consortium/policy.py)
 - Message and artifact contracts: [`src/tapestry/training/consortium/messages.py`](../src/tapestry/training/consortium/messages.py)
-- PoC tests and expected round behavior: [`src/tests/tapestry/training/consortium/test_consortium_training.py`](../src/tests/tapestry/training/consortium/test_consortium_training.py)
+- PoC tests and expected round behavior: [`src/tests/tapestry/training/consortium/`](../src/tests/tapestry/training/consortium/)
 
 For the canonical design rationale behind this implementation slice, start with [TAP-002](architecture/decisions/adr-002-consortium-training.md), [TAP-004](architecture/decisions/adr-004-training-loop.md), and [TAP-008](architecture/decisions/adr-008-data-sovereignty.md), then use [`reference/ARCHITECTURE.md`](reference/ARCHITECTURE.md) for a single-page synthesis.
 

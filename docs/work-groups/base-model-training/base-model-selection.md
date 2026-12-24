@@ -117,7 +117,7 @@ BMS-R5 for [issue #25](https://github.com/The-AI-Alliance/tapestry/issues/25), w
   [TAP-009](../../architecture/decisions/adr-009-goal-derived-base-model-selection.md).
 - Defer openness, licensing, evidence-disclosure, participant-control, and
   Shared Commons boundary rules to
-  [TAP-010](../../architecture/decisions/adr-010-open-commons-and-sovereign-assets.md).
+  [TAP-010](../../architecture/decisions/adr-010-open-commons-sovereign-assets.md).
 - Use this document as the working evidence inventory for candidate model
   families, including known uncertainties and follow-up questions.
 

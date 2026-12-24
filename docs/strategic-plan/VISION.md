@@ -153,4 +153,4 @@ This separation is non-negotiable. Any design that bleeds national assumptions i
 | [Deployment & Adoption](../work-groups/deployment-adoption/) | Serving, integration patterns, participant rollout, developer experience |
 | [Governance & Participation](../work-groups/governance-participation/) | Anti-capture mechanics, contribution credit, decision rights |
 
-For detailed requirements, acceptance criteria, and milestones, see the [PRD](PRD.md) and the work group folders under [`docs/work-groups`](../docs/work-groups).
+For detailed requirements, acceptance criteria, and milestones, see the [PRD](PRD.md) and the work group folders under [`docs/work-groups`](../work-groups/).

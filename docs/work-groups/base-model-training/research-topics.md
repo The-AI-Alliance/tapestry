@@ -29,7 +29,7 @@ What is the feasibility of consortium training where different sovereign nodes u
 
 ### Dense vs. MoE architectures - which is better for consortium training
 
-MoE has a number of advantages. What are the pros and cons in our context? Is it possible for each sovereign node to train a subset of experts and the it is the experts that are merged, not fine-grained model weights?
+MoE has a number of advantages. What are the pros and cons in our context? Is it possible for each sovereign node to train a subset of experts and then it is the experts that are merged, not fine-grained model weights?
 
 ### Organize and advance the M0 cultural alignment approaches into a more general purpose, reusable, and robust framework
 
