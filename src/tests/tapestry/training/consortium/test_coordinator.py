@@ -211,6 +211,24 @@ def test_all_rejected_leaves_shared_base_unchanged(coordinator):
         assert torch.equal(result.previous_base_state[name], result.shared_base_state[name])
 
 
+@pytest.mark.parametrize("bad_score", [float("inf"), float("nan")])
+def test_node_with_non_finite_score_is_rejected_and_base_stays_finite(bad_score):
+    """A node reporting a NaN or infinite quality score cannot turn the shared base into NaN."""
+    torch.manual_seed(6)
+    coordinator = ConsortiumCoordinator(a_tiny_causal_model)
+    result = coordinator.run_round(
+        [
+            _node(node_id="bad", quality_score=bad_score, corpus_offset=0),
+            _node(node_id="good", quality_score=0.9, corpus_offset=5),
+        ]
+    )
+
+    assert result.rejected_nodes == ["bad"]
+    assert result.accepted_nodes == ["good"]
+    assert result.contribution_weights == {"good": 1.0}
+    assert all(torch.isfinite(tensor).all() for tensor in result.shared_base_state.values())
+
+
 @given(consortium_coordinators())
 def test_accepted_nodes_update_shared_base(coordinator):
     """When at least one node is accepted, the base must change after the round."""
