@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from enum import Enum
 
 
@@ -12,12 +13,29 @@ class ContributionWeighting(str, Enum):
     EQUAL = "equal"
 
 
+def _is_finite(value: float) -> bool:
+    """Return whether ``value`` is neither NaN nor infinite.
+
+    Unlike ``math.isfinite`` alone, this also accepts an ``int`` too large for a
+    float, which is a finite number that the policy handled before this check.
+    """
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return True
+
+
 class ContributionPolicy:  # pylint: disable=too-few-public-methods
     """Compute governed integration weights from contribution quality scores.
 
     The default ``quality`` policy is intentionally simple: reject contributions
     below a quality floor, then normalize quality scores while capping any one
     node's influence. The cap is an anti-capture control, not an optimizer trick.
+
+    Nodes report their own quality scores, so a score that is not a finite
+    number (NaN or infinite) is rejected like a score below the floor. Without
+    this, one such score would turn every weight into NaN or zero, and with
+    them the shared base.
 
     The ``equal`` policy supports comparisons where everyone who passes the
     quality floor receives equal influence, independent of quality score
@@ -30,8 +48,8 @@ class ContributionPolicy:  # pylint: disable=too-few-public-methods
         max_node_weight: float = 1.0,
         weighting: ContributionWeighting | str = ContributionWeighting.QUALITY,
     ) -> None:
-        if quality_floor < 0.0:
-            raise ValueError("quality_floor must be non-negative")
+        if not _is_finite(quality_floor) or quality_floor < 0.0:
+            raise ValueError("quality_floor must be a finite, non-negative number")
         if not 0.0 < max_node_weight <= 1.0:
             raise ValueError("max_node_weight must be in (0, 1]")
         self.quality_floor: float = quality_floor
@@ -40,7 +58,11 @@ class ContributionPolicy:  # pylint: disable=too-few-public-methods
 
     def weights(self, quality_scores: dict[str, float]) -> dict[str, float]:
         """Return normalized contribution weights for accepted nodes."""
-        accepted = {node_id: score for node_id, score in quality_scores.items() if score >= self.quality_floor}
+        accepted = {
+            node_id: score
+            for node_id, score in quality_scores.items()
+            if _is_finite(score) and score >= self.quality_floor
+        }
         if not accepted:
             return {}
 
@@ -91,6 +113,12 @@ class ContributionPolicy:  # pylint: disable=too-few-public-methods
     @staticmethod
     def _normalize(scores: dict[str, float]) -> dict[str, float]:
         total = sum(scores.values())
+        if total == math.inf:
+            # Finite scores near the float maximum can overflow the sum. Dividing by
+            # the largest score first keeps their ratios; other inputs are unchanged.
+            largest = max(scores.values())
+            scores = {node_id: score / largest for node_id, score in scores.items()}
+            total = sum(scores.values())
         if total == 0.0:
             equal = 1.0 / len(scores)
             return {node_id: equal for node_id in scores}

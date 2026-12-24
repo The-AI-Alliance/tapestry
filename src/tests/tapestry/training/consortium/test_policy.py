@@ -22,6 +22,12 @@ def test_negative_quality_floor_raises():
         ContributionPolicy(quality_floor=-0.01)
 
 
+@pytest.mark.parametrize("quality_floor", [float("nan"), float("inf")])
+def test_non_finite_quality_floor_raises(quality_floor):
+    with pytest.raises(ValueError, match="quality_floor"):
+        ContributionPolicy(quality_floor=quality_floor)
+
+
 def test_zero_max_node_weight_raises():
     with pytest.raises(ValueError, match="max_node_weight"):
         ContributionPolicy(max_node_weight=0.0)
@@ -248,3 +254,50 @@ def test_empty_scores_returns_empty():
     """An empty input dict always returns an empty dict."""
     policy = ContributionPolicy()
     assert policy.weights({}) == {}
+
+
+# ---------------------------------------------------------------------------
+# Scores that are not finite numbers, or near the float maximum
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("weighting", list(ContributionWeighting))
+@pytest.mark.parametrize("bad_score", [float("inf"), float("-inf"), float("nan")])
+def test_non_finite_score_is_rejected(weighting, bad_score):
+    """A NaN or infinite score is rejected and cannot spoil the other weights."""
+    policy = ContributionPolicy(weighting=weighting)
+    assert policy.weights({"bad": bad_score, "good": 0.9}) == {"good": 1.0}
+
+
+@given(
+    quality_floors(),
+    max_node_weights(),
+    quality_score_maps(),
+    st.dictionaries(
+        st.text(alphabet="!?", min_size=1, max_size=4),
+        st.sampled_from([float("inf"), float("-inf"), float("nan")]),
+        min_size=1,
+        max_size=3,
+    ),
+)
+def test_non_finite_scores_do_not_change_the_other_weights(quality_floor, max_node_weight, scores, bad_scores):
+    """Adding nodes with non-finite scores leaves everyone else's weight exactly as it was."""
+    policy = ContributionPolicy(quality_floor=quality_floor, max_node_weight=max_node_weight)
+
+    assert policy.weights(scores | bad_scores) == policy.weights(scores)
+
+
+def test_huge_finite_scores_do_not_overflow():
+    """Scores whose sum overflows to infinity still get finite weights in proportion."""
+    policy = ContributionPolicy()
+
+    assert policy.weights({"a": 1e308, "b": 1e308}) == {"a": pytest.approx(0.5), "b": pytest.approx(0.5)}
+    assert policy.weights({"a": 1.5e308, "b": 0.5e308}) == {"a": pytest.approx(0.75), "b": pytest.approx(0.25)}
+
+
+def test_integer_score_too_large_for_a_float_is_still_accepted():
+    """A huge int is a finite number, so the finite-score check must not reject it or raise."""
+    huge = 10**400
+
+    assert ContributionPolicy(quality_floor=huge).quality_floor == huge
+    assert ContributionPolicy().weights({"a": huge, "b": 1}) == {"a": pytest.approx(1.0), "b": pytest.approx(0.0)}
