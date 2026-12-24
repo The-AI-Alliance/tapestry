@@ -295,8 +295,15 @@ settings, so a skipped round can be explained from the file alone.
 Each `node_id` may send one contribution per round. When several arrive under
 the same id, none of them is admitted or counted toward the quorum, because the
 gate cannot tell which one the node meant. The summary keeps one report for
-that id, for its first contribution, led by a `duplicate-node-id` finding with
-the number of copies.
+that id, for the first copy that counts, led by a `duplicate-node-id` finding
+with the number of copies that count.
+
+With `member_keys`, a copy that carries no manifest signed for this round
+(unsigned, signed with another key, or replayed from an earlier round) does not
+count when the node also sent one that does. Anyone could have sent such a
+copy, so it must not get the member rejected. It is dropped without a report of
+its own and is not in that count. Two copies the member signed for this round
+are still both rejected.
 
 Only the latest summary is kept in memory. Pass `summary_path` and the gate
 appends every round's summary to that file as one line of JSON (JSON Lines), so
@@ -367,7 +374,10 @@ If the validator is promoted, the same logic is a few lines inside
   or a quality score changed after signing, and a manifest replayed in a later
   round are each rejected with their own finding, without raising on a
   manifest that cannot be encoded. In the gate, an impersonator is rejected and
-  recorded in the summary while the other members merge.
+  recorded in the summary while the other members merge. An unsigned, forged,
+  or replayed copy sent under a member's id, before or after the member's own,
+  does not get the member rejected, and two copies the member signed for the
+  round are both rejected.
 
 ## Limitations and follow-ups
 

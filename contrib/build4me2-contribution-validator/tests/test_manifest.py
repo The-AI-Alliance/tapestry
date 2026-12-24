@@ -27,13 +27,14 @@ from contribution_validator import (
     sign_contribution,
     with_base_fingerprint,
 )
+from contribution_validator.faults import FaultInjectingNode, inject_nan
 from contribution_validator.manifest import MANIFEST_FORMAT
 from contribution_validator.testing import base_state as _base_state
 from contribution_validator.testing import last_summary as _summary
 from contribution_validator.testing import tiny_model as _model
 from contribution_validator.testing import toy_corpus as _corpus
 
-from tapestry.training.consortium import SovereignContribution
+from tapestry.training.consortium import SovereignContribution, SovereignCycleResult, SovereignTrainingNode
 from tapestry.training.consortium.messages import ModelState
 
 
@@ -228,3 +229,62 @@ def test_gate_admits_signed_members_and_records_forgery() -> None:
     recorded = json.loads(json.dumps(_summary(coordinator).to_dict()))
     assert recorded["validation_rejected_nodes"] == ["other"]
     assert recorded["reports"]["other"]["findings"][0]["code"] == FindingCode.MANIFEST_SIGNATURE_INVALID
+
+
+def _member(model: Any, node_id: str, key_seed: int, offset: int) -> SigningNode:
+    return SigningNode(node_id, node_id, model, _corpus(offset), 0.9, private_key=_key(key_seed), local_epochs=1)
+
+
+class _ReplayingNode(SigningNode):  # pylint: disable=too-few-public-methods
+    """Resends a contribution captured in an earlier round instead of training."""
+
+    def __init__(self, *args: Any, captured: SovereignCycleResult, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._captured = captured
+
+    def run_sovereign_cycle(self, round_num: int, base_state: ModelState) -> SovereignCycleResult:
+        return self._captured
+
+
+def _copy_under_node_id(kind: str, model: Any, captured: SovereignCycleResult) -> SovereignTrainingNode:
+    if kind == "unsigned":
+        return FaultInjectingNode("node", "node", model, _corpus(30), 0.9, fault=inject_nan, local_epochs=1)
+    if kind == "forged":
+        return _member(model, "node", 9, 30)
+    return _ReplayingNode("node", "node", model, _corpus(30), 0.9, private_key=_key(1), captured=captured)
+
+
+@pytest.mark.parametrize("member_first", [True, False])
+@pytest.mark.parametrize("kind", ["unsigned", "forged", "replayed"])
+def test_a_copy_not_signed_for_the_round_does_not_get_the_member_rejected(kind: str, member_first: bool) -> None:
+    """Anyone can send under a member's id; only a copy the member signed for this round speaks for it."""
+    model = _model()
+    coordinator = ValidatingConsortiumCoordinator(model, member_keys=ROSTER, min_admitted_nodes=2)
+    members = [_member(model, "node", 1, 0), _member(model, "other", 2, 10)]
+    captured = members[0].run_sovereign_cycle(1, coordinator.shared_base_state)
+    coordinator.run_round(members)
+    copy = _copy_under_node_id(kind, model, captured)
+
+    result = coordinator.run_round([*members, copy] if member_first else [copy, *members])
+
+    assert result.accepted_nodes == ["node", "other"]
+    assert _summary(coordinator).reports["node"].accepted
+    assert all(torch.isfinite(tensor).all() for tensor in coordinator.shared_base_state.values())
+
+
+@pytest.mark.parametrize("with_forged_copy", [False, True])
+def test_two_copies_a_member_signed_for_the_round_are_both_rejected(with_forged_copy: bool) -> None:
+    """Signing does not license sending twice: two copies the member signed are still duplicates."""
+    model = _model()
+    coordinator = ValidatingConsortiumCoordinator(model, member_keys=ROSTER)
+    forged = [_member(model, "node", 9, 20)] if with_forged_copy else []
+
+    result = coordinator.run_round(
+        [_member(model, "node", 1, 0), *forged, _member(model, "node", 1, 30), _member(model, "other", 2, 10)]
+    )
+
+    assert result.accepted_nodes == ["other"]
+    report = _summary(coordinator).reports["node"]
+    assert report.finding_codes == (FindingCode.DUPLICATE_NODE_ID,)
+    # The count is of copies the member signed; the forged copy does not count.
+    assert report.findings[0].details["count"] == 2
