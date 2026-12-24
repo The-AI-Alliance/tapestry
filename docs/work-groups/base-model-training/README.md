@@ -4,7 +4,7 @@
 
 Own the shared model capability path: selecting or adopting an initial open-weights base, defining how consortium training improves shared weights, and planning the transition toward consortium-owned base models when the project has sufficient compute, data, and operational maturity.
 
-See also the work under other work groups, including [Security and Privacy](../security-privacty/README.md) and [Infrastructure and Operations](../infrastructure-operations/README.md), which cover aspects of consortium training.
+See also the work under other work groups, including [Security and Privacy](../security-privacy/README.md) and [Infrastructure and Operations](../infrastructure-operations/README.md), which cover aspects of consortium training.
 
 ## Why it exists
 

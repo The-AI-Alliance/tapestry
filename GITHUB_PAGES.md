@@ -5,7 +5,7 @@ The [published website](https://the-ai-alliance.github.io/tapestry/).
 The documentation for this repo is published using [GitHub Pages](https://pages.github.com/). We welcome contributions as PRs. See the AI Alliance [CONTRIBUTING](https://github.com/The-AI-Alliance/community/blob/main/CONTRIBUTING.md) instructions. Also, you'll need to agree with the AI Alliance [Code of Conduct](https://github.com/The-AI-Alliance/community/blob/main/CODE_OF_CONDUCT.md) and all contributions will be covered by the [licenses](LICENSES/) in this repo.
 
 > [!NOTE]
-> The documentation in this repo is licensed under Creative Commons Attribution 4.0 International. To view a copy of this license, see [LICENSES/LICENSE.CC-BY-4.0](LICENSES/LICENSE.CC-BY-4.0) or visit https://creativecommons.org/licenses/by/4.0/legalcode. All code uses the [Apache 2.0](LICENSES/LICENSE.Apache-2.0) license. All data uses the [CDLA 2.0](LICENSE.CDLA-2.0) license.
+> The documentation in this repo is licensed under Creative Commons Attribution 4.0 International. To view a copy of this license, see [LICENSES/LICENSE.CC-BY-4.0](LICENSES/LICENSE.CC-BY-4.0) or visit https://creativecommons.org/licenses/by/4.0/legalcode. All code uses the [Apache 2.0](LICENSES/LICENSE.Apache-2.0) license. All data uses the [CDLA 2.0](LICENSES/LICENSE.CDLA-2.0) license.
 >
 > This file is based on the version found in the [`microsite-template` repo](https://github.com/The-AI-Alliance/microsite-template/blob/main/GITHUB_PAGES.md), with some changes for local customizations.
 
@@ -142,7 +142,7 @@ We provided a basic set of instructions above for setting up Jekyll locally. Her
 
 ### Setup Jekyll
 
-First, you'll need a reasonably recent version of Ruby installed. The one that comes with MacOS is _not new enough_. See [Use Homebrew to Install Ruby on MacOS](#use-homebrew-to-install-ruby-on-macos) to install [Homebrew](https://brew.sh) and then Ruby using the `brew` command.
+First, you'll need a reasonably recent version of Ruby installed. The one that comes with MacOS is _not new enough_. See [Use Homebrew to Install Ruby on MacOS](#use-homebrew-to-install-ruby-on-macos-recommended) to install [Homebrew](https://brew.sh) and then Ruby using the `brew` command.
 
 Afterwards, the commands shown next should produce similar output that shown from Dean's machine, circa June 2024:
 

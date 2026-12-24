@@ -22,7 +22,7 @@ See also [Signed contribution manifests](signed-contribution-manifests.md), for 
 
 We expect sovereign nodes to run their own stack, rather than all nodes running identical stacks. This task is to define how they should interoperate, specifically for consortium training (signalling, exchanging weight updates, etc.).
 
-Specifically, the initial goal is to ensure successful interoperability between sovereign nodes running the [Flower](https://github.com/flwrlabs/flower) and [Slakshna](github.com/dcll-iiitd/Slakshna) stacks, collaborating together to do CT.
+Specifically, the initial goal is to ensure successful interoperability between sovereign nodes running the [Flower](https://github.com/flwrlabs/flower) and [Slakshna](https://github.com/dcll-iiitd/Slakshna) stacks, collaborating together to do CT.
 
 Some considerations:
 
