@@ -242,6 +242,8 @@ def test_latest_artifact_is_set_after_cycle(node):
     assert node.latest_artifact is result.artifact
 
 
+# Two training cycles have hardware-dependent runtimes.
+@settings(deadline=None)
 @given(sovereign_training_nodes())
 def test_latest_artifact_is_replaced_on_second_cycle(node):
     """A second cycle replaces latest_artifact with the new one."""
@@ -324,3 +326,14 @@ def test_sovereign_node_returns_artifact_and_local_model_state(node):
     assert any(
         not torch.equal(result.contribution.local_model_state[name], base_state[name]) for name in base_state
     ), f"{result.contribution.local_model_state} =?= {base_state}"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _limit_torch_threads():
+    """Avoid excessive threading overhead for small test models."""
+    previous = torch.get_num_threads()
+    torch.set_num_threads(1)
+    try:
+        yield
+    finally:
+        torch.set_num_threads(previous)
